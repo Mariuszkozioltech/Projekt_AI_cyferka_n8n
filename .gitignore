@@ -1,0 +1,10 @@
+# backups and runtime data
+*.tar.gz
+backups/
+n8n_data/
+n8n_data_backup_*.tar.gz
+qdrant_data_backup_*.tar.gz
+*.bak
+docker-compose.yml.bak*
+.env
+.DS_Store

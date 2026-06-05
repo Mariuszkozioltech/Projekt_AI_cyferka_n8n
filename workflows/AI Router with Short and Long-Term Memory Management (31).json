@@ -1,0 +1,4929 @@
+{
+  "name": "AI Router with Short and Long-Term Memory Management",
+  "nodes": [
+    {
+      "parameters": {
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        22784,
+        11296
+      ],
+      "id": "15ba638a-8e25-4556-950a-48b3e72554ac",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "575qzZOf432JVNV6",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        23072,
+        11264
+      ],
+      "id": "f12024d8-9b41-4c11-bd44-ceb7d85b981e",
+      "name": "HTTP Request",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "model": "llama3:8b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        20592,
+        10192
+      ],
+      "id": "77e2be23-618e-46cd-88c2-9732e5103af9",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "CApCRk6XNoqlHRoo",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        20416,
+        10208
+      ],
+      "id": "14aebb27-f442-47a8-a588-17f840b89d1e",
+      "name": "Postgres Chat Memory1",
+      "credentials": {
+        "postgres": {
+          "id": "575qzZOf432JVNV6",
+          "name": "Postgres account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "d11cbf47-53a6-443e-bc29-fd0e71ab081f",
+      "name": "Google Search Tool1",
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        21824,
+        10400
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "messages": {
+          "message": [
+            {
+              "content": "={{ $fromAI('search_query', 'The search query or question', 'string') }}"
+            }
+          ]
+        },
+        "options": {},
+        "requestOptions": {}
+      },
+      "id": "2aed5c93-31e6-4039-9eb6-2dd4b480a1f7",
+      "name": "Perplexity Research Tool1",
+      "type": "n8n-nodes-base.perplexityTool",
+      "typeVersion": 1,
+      "position": [
+        21984,
+        10400
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "id": "d247116d-7676-4e5d-b4e1-9d8662999b9b",
+      "name": "Wikipedia Tool1",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        22128,
+        10400
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Create GitHub issues, manage repositories, and help with AI project development. Use this when working with code repositories.",
+        "owner": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $fromAI('github_owner', 'GitHub repository owner/organization name', 'string') }}"
+        },
+        "repository": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $fromAI('github_repo', 'GitHub repository name', 'string') }}"
+        },
+        "title": "={{ $fromAI('issue_title', 'Title for the GitHub issue', 'string') }}",
+        "body": "={{ $fromAI('issue_body', 'Description/body of the GitHub issue', 'string', '') }}",
+        "labels": [],
+        "assignees": []
+      },
+      "id": "8868ae69-0c10-4d05-857d-13aa970c7f29",
+      "name": "GitHub Tool1",
+      "type": "n8n-nodes-base.githubTool",
+      "typeVersion": 1.1,
+      "position": [
+        23264,
+        10400
+      ],
+      "webhookId": "8ad4f76e-d95c-4e35-8fbe-0c6938c61141",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "description": "Analyze errors, bugs, or problems and generate solutions. Use this when you encounter technical issues or need to debug code.",
+        "jsCode": "const problem = $fromAI('problem', 'Description of the error or problem to analyze', 'string');\nconst context = $fromAI('context', 'Additional context about the problem', 'string', '');\n\nreturn {\n  analysis: `Analyzing: ${problem}`,\n  solution: 'Generated solution based on analysis',\n  context: context\n};"
+      },
+      "id": "9253842a-cd86-4840-b771-f348bffc9414",
+      "name": "Code Analysis Tool1",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        20944,
+        10192
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "toolDescription": "Make HTTP requests to APIs, fetch web pages, or interact with external services. Use this for API integrations and web scraping.",
+        "method": "=post",
+        "url": "https://local.cijferai.com/webhook/ai-memory",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"conversation_id\": \"={{$json.conversation_id}}\",\n  \"user_message\": \"={{$json.user_message}}\",\n  \"ai_response\": \"={{$json.ai_response}}\",\n  \"timestamp\": \"={{$json.timestamp}}\",\n  \"channel\": \"={{$json.channel}}\"\n}\n",
+        "options": {}
+      },
+      "id": "a5d89915-df90-44ff-90b0-f1b9e5946a1b",
+      "name": "HTTP Request Tool1",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        21104,
+        10192
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Query the Postgres database for user profiles, settings, notes, error logs, and learned solutions. Use this to retrieve or store persistent data.",
+        "operation": "executeQuery",
+        "query": "{{ $fromAI('query', 'SQL query to execute', 'string') }}",
+        "options": {}
+      },
+      "id": "778ef7bd-451e-420f-8a52-4610cf0289b4",
+      "name": "Postgres Database Tool1",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        21264,
+        10192
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "575qzZOf432JVNV6",
+          "name": "Postgres account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "<__PLACEHOLDER_VALUE__whatsapp_phone_number_id__>",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.from }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "id": "9007e673-f2cb-4b15-a5c0-a7d66776c466",
+      "name": "Send WhatsApp Response1",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        25712,
+        10352
+      ],
+      "webhookId": "8e7f8441-5590-4d50-b690-3212065a8803",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "fromEmail": "<__PLACEHOLDER_VALUE__sender_email_address__>",
+        "toEmail": "={{ $('Email Trigger').item.json.from }}",
+        "subject": "=Re: {{ $('Email Trigger').item.json.subject }}",
+        "html": "={{ $json.output }}",
+        "options": {}
+      },
+      "id": "ce81ceea-f0ea-4a1c-bf5a-926b1bd61ab5",
+      "name": "Send Email Response1",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        25712,
+        10544
+      ],
+      "webhookId": "e2847983-1494-47d2-a7c1-8d1256199e94",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search through saved error solutions and learned fixes from past problems. Use this to find solutions to similar errors encountered before.",
+        "qdrantCollection": {
+          "__rl": true,
+          "mode": "id",
+          "value": "error_solutions"
+        },
+        "options": {}
+      },
+      "id": "ed1ea7e8-3356-4d75-8204-141723e3ce29",
+      "name": "Error Solutions Knowledge Base1",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        19472,
+        10032
+      ],
+      "credentials": {
+        "qdrantApi": {
+          "id": "DCrLekRqk6kntIju",
+          "name": "Qdrant account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "toolDescription": "Analyze errors, search for similar past solutions, and save new solutions to the knowledge base. Use this when encountering problems to learn and improve.",
+        "text": "={{ $fromAI('error_description', 'Description of the error or problem encountered', 'string') }}",
+        "options": {
+          "systemMessage": "You are an error learning specialist. When given an error description: 1) Search the error solutions knowledge base for similar past problems, 2) Analyze the error and generate a comprehensive solution, 3) Return both the analysis and solution so they can be saved for future reference. Always provide detailed context, root cause analysis, and actionable solutions."
+        }
+      },
+      "id": "7e252d49-85a5-4711-9838-623f06a6f9af",
+      "name": "Error Learning Agent1",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        21360,
+        10192
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "toolDescription": "Specialized agent for internet research, fact-checking, and information verification. Uses Google Search, Perplexity, and Wikipedia to find and verify information with citations.",
+        "text": "={{ $fromAI('research_query', 'The topic or question to research', 'string') }}",
+        "options": {
+          "systemMessage": "You are a research specialist. When given a topic or question, use your search tools (Google, Perplexity, Wikipedia) to find accurate information, verify facts, and provide detailed answers with citations. Always cite your sources and cross-reference information from multiple sources when possible."
+        }
+      },
+      "id": "e73d1834-09a6-49fa-be4d-2b3544b5a8c5",
+      "name": "Research Agent1",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        21696,
+        10192
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "toolDescription": "Specialized agent for AI project development, GitHub management, and code assistance. Helps with creating issues, managing repositories, and developing AI bots.",
+        "text": "={{ $fromAI('development_task', 'The development task or GitHub operation to perform', 'string') }}",
+        "options": {
+          "systemMessage": "You are a development specialist focused on AI projects and GitHub management. Help with creating GitHub issues, managing repositories, code review, and AI bot development. Provide clear, actionable guidance and use GitHub tools when appropriate."
+        }
+      },
+      "id": "b5626697-6498-4997-94ad-2f7029d1671c",
+      "name": "Development Agent1",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        22032,
+        10192
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "5c5641c4-50dc-4de5-b657-ad22952154fe",
+      "name": "Research Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        21664,
+        10400
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "CApCRk6XNoqlHRoo",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "34b5cdc7-7b10-4ca1-8aa8-c99587d90469",
+      "name": "Development Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        22304,
+        10400
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "CApCRk6XNoqlHRoo",
+          "name": "Ollama account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "description": "Save error solutions to the knowledge base for future learning. Stores both in Postgres database and vector store.",
+        "jsCode": "const error = $fromAI('error_message', 'The error or problem description', 'string');\nconst solution = $fromAI('solution', 'The solution or fix for the error', 'string');\nconst context = $fromAI('context', 'Additional context about the error', 'string', '');\n\nreturn {\n  json: {\n    error_message: error,\n    solution: solution,\n    context: context,\n    timestamp: new Date().toISOString(),\n    saved: true\n  }\n};"
+      },
+      "id": "74c2e3c3-02b7-436b-9534-edfcb67142c6",
+      "name": "Save Solution Tool1",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        21504,
+        10400
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "id": "17e1d83f-e182-40a1-b6c6-441cca836ebe",
+      "name": "Groq Alternative (Fast & Free)1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        19456,
+        14656
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "model": "mistralai/Mistral-7B-Instruct-v0.2",
+        "options": {}
+      },
+      "id": "52188b48-d0c4-4d8a-8f2e-e5b88e723df2",
+      "name": "HuggingFace Alternative (Free)1",
+      "type": "@n8n/n8n-nodes-langchain.lmOpenHuggingFaceInference",
+      "typeVersion": 1,
+      "position": [
+        19456,
+        14448
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "model": "google/gemini-flash-1.5",
+        "options": {}
+      },
+      "id": "6e3862a3-b5e1-4368-993a-1b69ec9295d8",
+      "name": "OpenRouter Alternative (Free)1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        21376,
+        10400
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "axKjMZMU7rSd7van",
+          "name": "OpenRouter account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "8eca0a1c-d121-4116-a684-5775d002eb3e",
+      "name": "Construction Offer Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        23392,
+        10400
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "CApCRk6XNoqlHRoo",
+          "name": "Ollama account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "conversation_library"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "9e77a2bb-aada-4493-ad0f-6784fafbd81a",
+      "name": "Save Conversation Metadata1",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        25712,
+        11120
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "voice-command",
+        "options": {}
+      },
+      "id": "77142c00-e482-4e27-912b-9d5b67dd0de3",
+      "name": "Voice Command Webhook1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        19456,
+        14208
+      ],
+      "webhookId": "f6acf66b-ff4a-4b58-839a-8600ddba5d01",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds"
+            }
+          ]
+        }
+      },
+      "id": "9b581a8d-a5c3-486e-bba8-68d689c83eba",
+      "name": "Background Tasks Schedule1",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        19456,
+        13760
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "AI Assistant with Memory via Telegram Integration"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "af40c5c7-3979-4599-8d83-11492cbd0f4d",
+      "name": "Execute Background Task1",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        19904,
+        13760
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5002/api/tts",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "={{ $json.text }}"
+            },
+            {
+              "name": "voice",
+              "value": "={{ $json.voiceProfile }}"
+            },
+            {
+              "name": "language",
+              "value": "pl"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "5ff7d282-f061-4df6-9cab-35c25c51499b",
+      "name": "Coqui TTS Voice Clone1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        19456,
+        13072
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "model_usage_stats",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "ecc86261-592f-4054-80ea-4a81e530d0b9",
+      "name": "Save Model Usage Stats1",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        25712,
+        10928
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "command",
+              "value": "={{ $json.body.command }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "userId",
+              "value": "={{ $json.body.userId }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "voiceProfile",
+              "value": "={{ $json.body.voiceProfile || \"default\" }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "parameters",
+              "value": "={{ JSON.stringify($json.body.parameters || {}) }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3e0c3527-0eae-4d11-8ce3-2a447ded0a29",
+      "name": "Parse Voice Command1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        19680,
+        14208
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "use_70b",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Force 70B"
+            },
+            {
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "use_7b",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Force 7B"
+            },
+            {
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "auto",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Auto Mode"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "760fa7d9-e501-43ad-a149-059225987413",
+      "name": "Voice Command Router1",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        19904,
+        14192
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<__PLACEHOLDER_VALUE__user_preferences__>"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "a50dde6f-a01e-48fc-a75a-425f62066c27",
+      "name": "Update User Preferences1",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        20352,
+        14208
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const tasks = [\n  { id: 'system_monitor', name: 'Monitorowanie systemu i sprawdzanie zdrowia', priority: 1, agent: 'system_monitor' },\n  { id: 'backup_check', name: 'Weryfikacja backupów i integralności danych', priority: 2, agent: 'system_monitor' },\n  { id: 'analyze_conversations', name: 'Analiza wcześniejszych rozmów', priority: 3, agent: 'learning_coach' },\n  { id: 'project_review', name: 'Przegląd projektów i sugestie ulepszeń', priority: 4, agent: 'project_analyzer' },\n  { id: 'research', name: 'Badania i research (web scraping, analiza danych)', priority: 5, agent: 'system_monitor' },\n  { id: 'learning_review', name: 'Przegląd postępów w nauce i przygotowanie materiałów', priority: 6, agent: 'learning_coach' }\n];\n\nconst currentHour = new Date().getHours();\nlet selectedTask;\n\n// Select task based on time of day and priority\nif (currentHour >= 0 && currentHour < 6) {\n  // Night: system monitoring and backups\n  selectedTask = tasks.slice(0, 2)[Math.floor(Math.random() * 2)];\n} else if (currentHour >= 6 && currentHour < 22) {\n  // Day: high priority tasks\n  selectedTask = tasks.slice(0, 4)[Math.floor(Math.random() * 4)];\n} else {\n  // Evening: learning and project review\n  selectedTask = tasks.slice(2, 6)[Math.floor(Math.random() * 4)];\n}\n\nreturn [{\n  json: {\n    taskId: selectedTask.id,\n    taskName: selectedTask.name,\n    priority: selectedTask.priority,\n    agent: selectedTask.agent,\n    scheduledAt: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "d5ee426d-5b6e-4670-ba1c-520fdc1e286f",
+      "name": "Select Background Task1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        19680,
+        13760
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "model": "llama3.2:7b",
+        "options": {}
+      },
+      "id": "68f230f6-3a61-4b38-a565-dd4d4c4c2e47",
+      "name": "Ollama 7B Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        20656,
+        14656
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "CApCRk6XNoqlHRoo",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "userId",
+              "value": "={{ $json.userId }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "preferredModel",
+              "value": "={{ $json.command === \"use_70b\" ? \"70b\" : ($json.command === \"use_7b\" ? \"7b\" : \"auto\") }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "voiceProfile",
+              "value": "={{ $json.voiceProfile }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "updatedAt",
+              "value": "={{ new Date().toISOString() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4906c63d-332e-488a-a2f4-9090a6258075",
+      "name": "Prepare User Preference Data1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        20128,
+        14208
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "model": "llama3.1:70b",
+        "options": {}
+      },
+      "id": "754426cd-3b1a-4ee5-988a-f538c0679e43",
+      "name": "System Monitor Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        23600,
+        10400
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "CApCRk6XNoqlHRoo",
+          "name": "Ollama account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "model": "llama3.1:70b",
+        "options": {}
+      },
+      "id": "96a43e91-093d-4bb5-9c97-1cbb68f2c826",
+      "name": "Project Analysis Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        24624,
+        10400
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "CApCRk6XNoqlHRoo",
+          "name": "Ollama account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "model": "llama3.1:70b",
+        "options": {}
+      },
+      "id": "829f4992-c659-4a25-8b97-219884c067c3",
+      "name": "Learning Coach Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        24896,
+        10400
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "CApCRk6XNoqlHRoo",
+          "name": "Ollama account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Access GitLab repositories to analyze project code, review commit history, compare old and current projects, and identify reusable components. Use this for project analysis and code review.",
+        "resource": "repository",
+        "operation": "get",
+        "owner": "={{ $fromAI('gitlab_owner', 'GitLab repository owner/organization name', 'string') }}",
+        "repository": "={{ $fromAI('gitlab_repo', 'GitLab repository name', 'string') }}"
+      },
+      "id": "4559587a-9fb2-4646-8006-cbe273f936ab",
+      "name": "GitLab Project Tool1",
+      "type": "n8n-nodes-base.gitlabTool",
+      "typeVersion": 1,
+      "position": [
+        24768,
+        10400
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Search Reddit for technical discussions, solutions, and best practices. Use this to find community insights and troubleshooting advice.",
+        "operation": "search",
+        "subreddit": "={{ $fromAI('subreddit', 'Subreddit to search (e.g., programming, linux, devops)', 'string', 'programming') }}",
+        "keyword": "={{ $fromAI('search_query', 'The search query for Reddit', 'string') }}",
+        "additionalFields": {}
+      },
+      "id": "55f88d1f-5531-4ad7-b022-eb7a299c14fd",
+      "name": "Reddit Tech Search Tool1",
+      "type": "n8n-nodes-base.redditTool",
+      "typeVersion": 1,
+      "position": [
+        24240,
+        10400
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Discover trending tech news, innovative projects, and industry discussions from Hacker News. Use this to find cutting-edge ideas and technologies.",
+        "resource": "all",
+        "additionalFields": {}
+      },
+      "id": "deece50b-4a5d-43d6-9989-92dde3cc3d41",
+      "name": "Hacker News Tool1",
+      "type": "n8n-nodes-base.hackerNewsTool",
+      "typeVersion": 1,
+      "position": [
+        24368,
+        10400
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "toolDescription": "Monitor technical blogs and documentation updates via RSS feeds. Use this to stay current with technology trends and new releases.",
+        "url": "={{ $fromAI('rss_url', 'RSS feed URL to monitor', 'string') }}",
+        "options": {}
+      },
+      "id": "fa179d51-d407-4472-b757-c2445e29b151",
+      "name": "RSS Tech Blogs Tool1",
+      "type": "n8n-nodes-base.rssFeedReadTool",
+      "typeVersion": 1.2,
+      "position": [
+        24496,
+        10400
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Track learning progress including topics studied, quiz scores, knowledge retention, and learning patterns. Use this to monitor educational advancement and adapt teaching methods.",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<__PLACEHOLDER_VALUE__learning_progress__>"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "6a809e88-2d0e-477a-ba30-6f4dda3ac7e9",
+      "name": "Learning Progress Tracker Tool1",
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        25040,
+        10400
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "description": "Execute SSH commands on Linux system for monitoring, diagnostics, and running backup scripts. Use this to check system resources, processes, logs, and execute maintenance commands.",
+        "jsCode": "const { exec } = require('child_process');\nconst util = require('util');\nconst execPromise = util.promisify(exec);\n\nconst command = $fromAI('command', 'The bash command to execute on the Linux system', 'string');\nconst workingDir = $fromAI('working_dir', 'Working directory for the command', 'string', '/home');\n\ntry {\n  const { stdout, stderr } = await execPromise(command, { cwd: workingDir, timeout: 30000 });\n  return {\n    json: {\n      success: true,\n      output: stdout,\n      error: stderr || '',\n      command: command,\n      timestamp: new Date().toISOString()\n    }\n  };\n} catch (error) {\n  return {\n    json: {\n      success: false,\n      output: '',\n      error: error.message,\n      command: command,\n      timestamp: new Date().toISOString()\n    }\n  };\n}"
+      },
+      "id": "23943666-57e9-4868-add7-9600bcf88eac",
+      "name": "SSH System Commands Tool1",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        23728,
+        10400
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "description": "Manage backups to disk G in Linux. Execute backup scripts, verify backup integrity, and track backup history. Use this for backup operations and verification.",
+        "jsCode": "const { exec } = require('child_process');\nconst util = require('util');\nconst execPromise = util.promisify(exec);\n\nconst action = $fromAI('action', 'Backup action: create, verify, or list', 'string', 'create');\nconst source = $fromAI('source_path', 'Source path to backup', 'string', '/home');\nconst destination = '/mnt/g/backups'; // Disk G mount point\n\nlet command;\nif (action === 'create') {\n  const timestamp = new Date().toISOString().replace(/[:.]/g, '-');\n  command = `rsync -avz --progress ${source} ${destination}/backup-${timestamp}/`;\n} else if (action === 'verify') {\n  command = `ls -lh ${destination} && du -sh ${destination}/*`;\n} else if (action === 'list') {\n  command = `ls -lht ${destination} | head -20`;\n}\n\ntry {\n  const { stdout, stderr } = await execPromise(command, { timeout: 300000 });\n  return {\n    json: {\n      success: true,\n      action: action,\n      output: stdout,\n      error: stderr || '',\n      timestamp: new Date().toISOString()\n    }\n  };\n} catch (error) {\n  return {\n    json: {\n      success: false,\n      action: action,\n      output: '',\n      error: error.message,\n      timestamp: new Date().toISOString()\n    }\n  };\n}"
+      },
+      "id": "56ea0830-2b48-4d32-9ff1-872cf57206f7",
+      "name": "Backup Management Tool1",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        23856,
+        10400
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Log system health monitoring data including CPU, RAM, disk usage, process status, and detected issues. Use this to track system health over time.",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<__PLACEHOLDER_VALUE__system_health_log__>"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "f3d8fe2c-c8c1-4d29-8beb-4d2b8dbb7135",
+      "name": "System Health Log Tool1",
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        23984,
+        10400
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Track backup operations including timestamp, source, destination, size, status, and verification results. Use this to maintain backup history.",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "<__PLACEHOLDER_VALUE__backup_history__>"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "f0a857b0-2dc0-4cad-91b1-6f7c74c71bc2",
+      "name": "Backup History Tool1",
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        24112,
+        10400
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "id": "dbd6ffd3-abb0-479f-9af7-18c7a0e9b565",
+      "name": "WhatsApp Trigger ",
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        18944,
+        10864
+      ],
+      "webhookId": "06a23c60-d6bd-421f-81dd-18f406bb9afa",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "id": "283986c1-7575-4d7e-8d52-b2e80df32df3",
+      "name": "Gmail Trigger - mariusz@koziolbouw.nl1",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        18944,
+        10448
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $binary }}",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d40271bf-2b60-4255-9aff-a7b908c8856b",
+      "name": "Check for Multimedia1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        20656,
+        12880
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "text": "Describe this image in detail, identify objects, text, and context",
+        "inputType": "binary",
+        "options": {}
+      },
+      "id": "d416422f-d962-408f-a7d6-100f78b5cadf",
+      "name": "Analyze Image/Video Content1",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        20656,
+        13104
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "id": "f797c81e-9ec7-4f22-81ae-6732d48ddece",
+      "name": "Transcribe Voice Messages1",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        20656,
+        13728
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "ca2e8e1b-d526-4ce7-a277-251784739487",
+      "name": "Prepare Multimedia Context1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        20656,
+        14432
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "4d207733-0ec0-4896-a891-dc882b77100f",
+      "name": "Save Contact Profile1",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        19456,
+        12848
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "id": "d8497517-36a6-4639-bc85-44d136ac690c",
+      "name": "Email Categorization Agent1",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        19456,
+        12624
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "id": "ee60ce37-4709-4603-9b75-7386216d2aed",
+      "name": "Email Category Output Parser1",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        20480,
+        12448
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "client",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Clients"
+            },
+            {
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "family",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Family"
+            },
+            {
+              "conditions": {
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "other",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Other"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "85ac6bae-5e1c-46c2-9d54-4dec54e3fc69",
+      "name": "Route Email Notifications1",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        20656,
+        14176
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "path": "control-panel",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "251a8b3e-da9a-4d82-8dc1-0df2135c4a2e",
+      "name": "HTTP Control Panel Endpoint1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        20656,
+        13952
+      ],
+      "webhookId": "b88c4a76-4a2d-4be8-aafc-28deab9698ec",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "html": "<!DOCTYPE html>\n<html lang=\"pl\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Panel Sterowania AI - Cyferka</title>\n</head>\n<body>\n  <div class=\"container\">\n    <header>\n      <h1>🤖 Panel Sterowania AI</h1>\n      <p class=\"subtitle\">Zarządzanie asystentem AI i systemem</p>\n    </header>\n\n    <div class=\"status-grid\">\n      <div class=\"status-card\">\n        <h3>📊 Status Systemu</h3>\n        <div class=\"status-item\">\n          <span>CPU:</span>\n          <span class=\"value\">{{ $json.cpuUsage || 'N/A' }}%</span>\n        </div>\n        <div class=\"status-item\">\n          <span>RAM:</span>\n          <span class=\"value\">{{ $json.memoryUsage || 'N/A' }}%</span>\n        </div>\n        <div class=\"status-item\">\n          <span>Model:</span>\n          <span class=\"value\">{{ $json.activeModel || '7B' }}</span>\n        </div>\n      </div>\n\n      <div class=\"status-card\">\n        <h3>🎤 Komendy Głosowe</h3>\n        <button class=\"btn btn-primary\" onclick=\"sendVoiceCommand('use_70b')\">Użyj Model 70B</button>\n        <button class=\"btn btn-secondary\" onclick=\"sendVoiceCommand('use_7b')\">Użyj Model 7B</button>\n        <button class=\"btn btn-info\" onclick=\"sendVoiceCommand('auto')\">Tryb Auto</button>\n      </div>\n\n      <div class=\"status-card\">\n        <h3>⚙️ Zarządzanie Workflow</h3>\n        <button class=\"btn btn-success\" onclick=\"triggerBackup()\">Wykonaj Backup</button>\n        <button class=\"btn btn-warning\" onclick=\"checkSystemHealth()\">Sprawdź System</button>\n        <button class=\"btn btn-danger\" onclick=\"clearMemory()\">Wyczyść Pamięć</button>\n      </div>\n\n      <div class=\"status-card\">\n        <h3>📈 Statystyki</h3>\n        <div class=\"status-item\">\n          <span>Rozmowy:</span>\n          <span class=\"value\">{{ $json.conversationCount || '0' }}</span>\n        </div>\n        <div class=\"status-item\">\n          <span>Zadania:</span>\n          <span class=\"value\">{{ $json.taskCount || '0' }}</span>\n        </div>\n        <div class=\"status-item\">\n          <span>Błędy:</span>\n          <span class=\"value\">{{ $json.errorCount || '0' }}</span>\n        </div>\n      </div>\n    </div>\n\n    <div class=\"logs-section\">\n      <h3>📝 Ostatnie Aktywności</h3>\n      <div class=\"log-container\">\n        <p class=\"log-entry\">System uruchomiony i gotowy do pracy</p>\n        <p class=\"log-entry\">Połączono z bazą danych Qdrant</p>\n        <p class=\"log-entry\">Załadowano modele AI (7B i 70B)</p>\n      </div>\n    </div>\n  </div>\n</body>\n</html>\n\n<style>\n* {\n  margin: 0;\n  padding: 0;\n  box-sizing: border-box;\n}\n\nbody {\n  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;\n  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);\n  min-height: 100vh;\n  padding: 20px;\n}\n\n.container {\n  max-width: 1200px;\n  margin: 0 auto;\n  background-color: #ffffff;\n  border-radius: 16px;\n  padding: 32px;\n  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);\n}\n\nheader {\n  text-align: center;\n  margin-bottom: 40px;\n  padding-bottom: 20px;\n  border-bottom: 2px solid #f0f0f0;\n}\n\nh1 {\n  color: #667eea;\n  font-size: 36px;\n  font-weight: bold;\n  margin-bottom: 8px;\n}\n\n.subtitle {\n  color: #666;\n  font-size: 16px;\n}\n\n.status-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));\n  gap: 20px;\n  margin-bottom: 30px;\n}\n\n.status-card {\n  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);\n  border-radius: 12px;\n  padding: 24px;\n  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);\n}\n\n.status-card h3 {\n  color: #333;\n  font-size: 18px;\n  margin-bottom: 16px;\n  font-weight: 600;\n}\n\n.status-item {\n  display: flex;\n  justify-content: space-between;\n  padding: 8px 0;\n  border-bottom: 1px solid rgba(0, 0, 0, 0.1);\n}\n\n.status-item:last-child {\n  border-bottom: none;\n}\n\n.value {\n  font-weight: bold;\n  color: #667eea;\n}\n\n.btn {\n  width: 100%;\n  padding: 12px 20px;\n  margin: 8px 0;\n  border: none;\n  border-radius: 8px;\n  font-size: 14px;\n  font-weight: 600;\n  cursor: pointer;\n  transition: all 0.3s ease;\n  text-transform: uppercase;\n  letter-spacing: 0.5px;\n}\n\n.btn:hover {\n  transform: translateY(-2px);\n  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);\n}\n\n.btn-primary {\n  background-color: #667eea;\n  color: white;\n}\n\n.btn-secondary {\n  background-color: #764ba2;\n  color: white;\n}\n\n.btn-info {\n  background-color: #4facfe;\n  color: white;\n}\n\n.btn-success {\n  background-color: #43e97b;\n  color: white;\n}\n\n.btn-warning {\n  background-color: #fa709a;\n  color: white;\n}\n\n.btn-danger {\n  background-color: #ff6b6b;\n  color: white;\n}\n\n.logs-section {\n  background-color: #f8f9fa;\n  border-radius: 12px;\n  padding: 24px;\n  margin-top: 20px;\n}\n\n.logs-section h3 {\n  color: #333;\n  font-size: 18px;\n  margin-bottom: 16px;\n  font-weight: 600;\n}\n\n.log-container {\n  background-color: #fff;\n  border-radius: 8px;\n  padding: 16px;\n  max-height: 200px;\n  overflow-y: auto;\n}\n\n.log-entry {\n  padding: 8px 0;\n  color: #555;\n  font-size: 14px;\n  border-bottom: 1px solid #eee;\n}\n\n.log-entry:last-child {\n  border-bottom: none;\n}\n</style>\n\n<script>\nfunction sendVoiceCommand(command) {\n  fetch('/webhook/voice-command', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json' },\n    body: JSON.stringify({\n      command: command,\n      userId: 'control-panel',\n      voiceProfile: 'default'\n    })\n  })\n  .then(response => response.json())\n  .then(data => {\n    alert('Komenda wysłana: ' + command);\n    console.log('Response:', data);\n  })\n  .catch(error => {\n    console.error('Error:', error);\n    alert('Błąd podczas wysyłania komendy');\n  });\n}\n\nfunction triggerBackup() {\n  alert('Uruchamianie backupu...');\n  console.log('Backup triggered');\n}\n\nfunction checkSystemHealth() {\n  alert('Sprawdzanie zdrowia systemu...');\n  console.log('System health check triggered');\n}\n\nfunction clearMemory() {\n  if (confirm('Czy na pewno chcesz wyczyścić pamięć?')) {\n    alert('Czyszczenie pamięci...');\n    console.log('Memory clear triggered');\n  }\n}\n\n// Auto-refresh status every 30 seconds\nsetInterval(() => {\n  console.log('Refreshing status...');\n  location.reload();\n}, 30000);\n</script>"
+      },
+      "id": "4cc24c76-1dbe-45a2-b99e-b4bed38336f4",
+      "name": "Generate Control Panel HTML1",
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        20880,
+        13952
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html"
+              }
+            ]
+          }
+        }
+      },
+      "id": "1f44740b-eac1-4999-8ac2-1f1dfd1137a6",
+      "name": "Return Control Panel1",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        21104,
+        13952
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "id": "79b0aac0-644a-4baa-9b61-dbd61c91ba60",
+      "name": "System Health Check Schedule1",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        18896,
+        9520
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "command": "systemctl status n8n && df -h && free -m && top -bn1 | head -20"
+      },
+      "id": "f25e888f-486f-4d11-9fe0-adb4b451e227",
+      "name": "Check n8n Service Status1",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        19120,
+        9520
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const systemData = $input.first().json;\n\n// Parse system health metrics\nconst cpuUsage = parseFloat(systemData.cpuUsage) || 0;\nconst memoryUsage = parseFloat(systemData.memoryUsage) || 0;\nconst diskUsage = parseFloat(systemData.diskUsage) || 0;\nconst n8nRunning = systemData.n8nRunning || false;\n\n// Define thresholds\nconst CPU_THRESHOLD = 85;\nconst MEMORY_THRESHOLD = 90;\nconst DISK_THRESHOLD = 90;\n\n// Detect issues\nconst issues = [];\nlet needsRepair = false;\nlet severity = 'normal';\n\nif (cpuUsage > CPU_THRESHOLD) {\n  issues.push({\n    type: 'high_cpu',\n    message: `CPU usage is critically high: ${cpuUsage}%`,\n    severity: 'critical',\n    action: 'restart_heavy_processes'\n  });\n  needsRepair = true;\n  severity = 'critical';\n}\n\nif (memoryUsage > MEMORY_THRESHOLD) {\n  issues.push({\n    type: 'high_memory',\n    message: `Memory usage is critically high: ${memoryUsage}%`,\n    severity: 'critical',\n    action: 'clear_cache_and_restart'\n  });\n  needsRepair = true;\n  severity = 'critical';\n}\n\nif (diskUsage > DISK_THRESHOLD) {\n  issues.push({\n    type: 'low_disk_space',\n    message: `Disk space is critically low: ${diskUsage}% used`,\n    severity: 'warning',\n    action: 'cleanup_old_files'\n  });\n  if (severity !== 'critical') severity = 'warning';\n}\n\nif (!n8nRunning) {\n  issues.push({\n    type: 'n8n_not_running',\n    message: 'n8n service is not running',\n    severity: 'critical',\n    action: 'restart_n8n_service'\n  });\n  needsRepair = true;\n  severity = 'critical';\n}\n\n// Determine recommended actions\nconst recommendedActions = issues.map(issue => issue.action);\n\nreturn [{\n  json: {\n    timestamp: new Date().toISOString(),\n    systemHealth: {\n      cpuUsage,\n      memoryUsage,\n      diskUsage,\n      n8nRunning\n    },\n    issues,\n    issueCount: issues.length,\n    needsRepair,\n    severity,\n    recommendedActions,\n    healthScore: Math.max(0, 100 - (cpuUsage * 0.3 + memoryUsage * 0.3 + diskUsage * 0.2 + (n8nRunning ? 0 : 20))),\n    status: needsRepair ? 'unhealthy' : 'healthy'\n  }\n}];"
+      },
+      "id": "93f22a66-8e00-4338-884a-8f9d46909462",
+      "name": "Analyze System Health1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        19472,
+        9520
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $json.needsRepair }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "04d43ad6-7b97-47de-af1d-13ba62d590a4",
+      "name": "Needs Repair?1",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        19904,
+        9520
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "command": "sudo systemctl restart n8n && sleep 5 && systemctl status n8n"
+      },
+      "id": "e3b98eb6-f4bd-46c4-b8ed-c5dd6d2ab2a3",
+      "name": "Auto-Restart n8n Service1",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        20256,
+        9520
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "command": "sudo journalctl --vacuum-time=7d && sudo apt-get clean && rm -rf /tmp/* ~/.cache/*"
+      },
+      "id": "2ea97265-8f78-4ecd-9f69-eb6b72febb12",
+      "name": "Clean Disk Space1",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        20256,
+        9712
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "pageContent",
+              "value": "=Repair Action at {{ new Date().toISOString() }}\nAction: {{ $json.recommendedActions.join(', ') }}\nResult: {{ $json.status === 'healthy' ? 'Success' : 'Failed' }}\nIssues Found: {{ $json.issueCount }}\nHealth Score: {{ $json.healthScore }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "metadata",
+              "value": "={{ { timestamp: new Date().toISOString(), actionType: $json.recommendedActions[0] || 'health_check', success: $json.status === 'healthy', systemInfo: { cpuUsage: $json.systemHealth.cpuUsage, memoryUsage: $json.systemHealth.memoryUsage, diskUsage: $json.systemHealth.diskUsage, n8nRunning: $json.systemHealth.n8nRunning } } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ede6d88e-3ecb-4522-bf60-715a89f7a124",
+      "name": "Prepare Repair Log1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        20544,
+        9520
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "mode": "id",
+          "value": "system_repair_history"
+        },
+        "options": {}
+      },
+      "id": "a658931d-596c-49be-bac5-f5b9253dcee4",
+      "name": "Save Repair History to Qdrant1",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        20864,
+        9520
+      ],
+      "credentials": {
+        "qdrantApi": {
+          "id": "DCrLekRqk6kntIju",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "2c080e3b-1a9a-4944-935f-1c47432f25b0",
+      "name": "Document Loader for Repair Logs1",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        21024,
+        9824
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract error details from the Error Trigger\nconst errorData = $input.first().json;\n\n// Parse error information\nconst workflowName = errorData.workflow?.name || 'Unknown Workflow';\nconst nodeName = errorData.node?.name || 'Unknown Node';\nconst errorMessage = errorData.error?.message || 'No error message';\nconst stackTrace = errorData.error?.stack || '';\nconst errorType = errorData.error?.name || 'Error';\nconst timestamp = new Date().toISOString();\n\n// Extract additional context\nconst executionId = errorData.execution?.id || 'unknown';\nconst workflowId = errorData.workflow?.id || 'unknown';\nconst nodeType = errorData.node?.type || 'unknown';\n\n// Analyze error severity\nlet severity = 'medium';\nif (errorMessage.toLowerCase().includes('critical') || errorMessage.toLowerCase().includes('fatal')) {\n  severity = 'critical';\n} else if (errorMessage.toLowerCase().includes('warning')) {\n  severity = 'low';\n}\n\n// Determine if auto-fix is possible\nconst autoFixable = [\n  'ECONNREFUSED',\n  'ETIMEDOUT',\n  'ENOTFOUND',\n  'memory',\n  'disk space'\n].some(keyword => errorMessage.toLowerCase().includes(keyword.toLowerCase()));\n\nreturn [{\n  json: {\n    timestamp,\n    workflowName,\n    workflowId,\n    nodeName,\n    nodeType,\n    errorType,\n    errorMessage,\n    stackTrace,\n    executionId,\n    severity,\n    autoFixable,\n    errorContext: {\n      fullError: errorData.error,\n      workflow: errorData.workflow,\n      node: errorData.node,\n      execution: errorData.execution\n    }\n  }\n}];"
+      },
+      "id": "a7b677bb-069c-4ced-a5f6-93e322416e02",
+      "name": "Analyze Error1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        19120,
+        9808
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.error || $json.errorMessage || $json.message || 'Unknown error occurred' }}",
+        "options": {
+          "systemMessage": "You are an auto-repair specialist that analyzes errors and generates fixes automatically.\n\nYour task is to:\n1. Analyze the error details provided (error message, stack trace, context)\n2. Search the Error Solutions Knowledge Base for similar past errors and their solutions\n3. Generate a comprehensive fix based on the error analysis and past solutions\n4. If the fix is successful, save the solution to the knowledge base for future reference\n5. Execute repair actions when appropriate (restart services, clear cache, fix configurations)\n\nAlways provide:\n- Root cause analysis\n- Step-by-step fix instructions\n- Prevention recommendations\n- Whether the issue was auto-fixed or requires manual intervention\n\nRespond in Polish when the error context is in Polish."
+        }
+      },
+      "id": "ddc797f3-1c12-4340-8a78-372c56f8e67b",
+      "name": "Auto-Fix Agent1",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        19344,
+        9808
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "model": "llama3:8b",
+        "options": {}
+      },
+      "id": "9c144a27-3d5b-45d8-97dc-352061afee9a",
+      "name": "Auto-Fix Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        19344,
+        10032
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "CApCRk6XNoqlHRoo",
+          "name": "Ollama account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 2
+            }
+          ]
+        }
+      },
+      "id": "54d3add4-b8a6-4460-8272-f89edbb7bf9d",
+      "name": "Daily Backup Schedule1",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        18896,
+        10208
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "command": "rsync -avz --progress /home/.n8n/ /mnt/g/n8n-backups/backup-$(date +%Y%m%d-%H%M%S)/ && ls -lh /mnt/g/n8n-backups/"
+      },
+      "id": "e5b2beea-07ff-4d6d-b4dd-20cf9292b635",
+      "name": "Execute Backup to Disk G1",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        19120,
+        10208
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "pageContent",
+              "value": "=Backup completed at {{ new Date().toISOString() }}\nLocation: {{ $json.backupLocation || '/mnt/g/backups' }}\nSize: {{ $json.backupSize || 'N/A' }}\nStatus: {{ $json.backupStatus || 'Success' }}\nSource: {{ $json.sourceDirectory || '/home' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "metadata",
+              "value": "={{ { timestamp: new Date().toISOString(), backupLocation: $json.backupLocation || '/mnt/g/backups', backupSize: $json.backupSize || 'N/A', status: $json.backupStatus || 'Success', sourceDirectory: $json.sourceDirectory || '/home', backupType: 'automated' } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "db982e7e-13c4-43c0-831c-97a6122d2acc",
+      "name": "Prepare Backup Log1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        19472,
+        10208
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "mode": "id",
+          "value": "backup_history"
+        },
+        "options": {}
+      },
+      "id": "7ca2aa8c-c598-4061-8094-4bfe916d018e",
+      "name": "Save Backup History to Qdrant1",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        19808,
+        10208
+      ],
+      "credentials": {
+        "qdrantApi": {
+          "id": "DCrLekRqk6kntIju",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "voice-command",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "bfd068ef-4528-4e7b-88a8-c51fa3df54e6",
+      "name": "Voice Command API1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        20656,
+        13408
+      ],
+      "webhookId": "784a05ce-e487-4f47-847f-6d608c3bf355",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "id": "f6113a7f-d19f-4600-bcf2-0272ea678fb7",
+      "name": "Transcribe Voice to Text1",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        20880,
+        13408
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "use_70b",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Force 70B"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "use_7b",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Force 7B"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "auto",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Auto Mode"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "status",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "System Status"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "workflows",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "List Workflows"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "backup",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Manual Backup"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.command }}",
+                    "rightValue": "restart",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Restart Service"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d73c61db-5878-41a9-a098-51452fcbd192",
+      "name": "Route Voice Command1",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        21104,
+        13328
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "filters": {},
+        "requestOptions": {}
+      },
+      "id": "3ce82443-6788-45b6-bbbe-73802674244e",
+      "name": "Get Workflow Status1",
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        21408,
+        13344
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "81db3d8c-c700-484c-8bd4-756f34c4dc25",
+      "name": "Return Voice Command Result1",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        21616,
+        13344
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "path": "setup/systemd",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "bbbf7ce5-6c29-430d-860a-88a0c8ea6d68",
+      "name": "Generate Systemd Service1",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        20656,
+        12656
+      ],
+      "webhookId": "cb7e8df9-7cfc-4467-a644-044522a9ac26",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "serviceFile",
+              "value": "[Unit]\nDescription=n8n - Workflow Automation\nAfter=network.target\n\n[Service]\nType=simple\nUser=n8n\nWorkingDirectory=/home/n8n\nEnvironment=\"N8N_HOST=0.0.0.0\"\nEnvironment=\"N8N_PORT=5678\"\nEnvironment=\"N8N_PROTOCOL=https\"\nEnvironment=\"WEBHOOK_URL=https://cijfer.app.n8n.cloud\"\nEnvironment=\"N8N_ENCRYPTION_KEY=your-encryption-key\"\nExecStart=/usr/bin/n8n start\nRestart=always\nRestartSec=10\nStandardOutput=journal\nStandardError=journal\nSyslogIdentifier=n8n\n\n[Install]\nWantedBy=multi-user.target",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "installInstructions",
+              "value": "=# Instrukcje instalacji usługi systemd dla n8n\n\n## Krok 1: Utwórz plik usługi\nsudo nano /etc/systemd/system/n8n.service\n\n## Krok 2: Wklej zawartość z pola 'serviceFile' powyżej\n\n## Krok 3: Dostosuj zmienne środowiskowe\n- Zmień N8N_ENCRYPTION_KEY na swój klucz szyfrowania\n- Sprawdź ścieżkę do n8n (which n8n)\n- Upewnij się, że użytkownik 'n8n' istnieje lub zmień na swojego użytkownika\n\n## Krok 4: Przeładuj systemd\nsudo systemctl daemon-reload\n\n## Krok 5: Włącz automatyczne uruchamianie\nsudo systemctl enable n8n\n\n## Krok 6: Uruchom usługę\nsudo systemctl start n8n\n\n## Krok 7: Sprawdź status\nsudo systemctl status n8n\n\n## Przydatne komendy:\n- Zatrzymaj usługę: sudo systemctl stop n8n\n- Restart usługi: sudo systemctl restart n8n\n- Zobacz logi: sudo journalctl -u n8n -f\n- Wyłącz autostart: sudo systemctl disable n8n\n\n## Weryfikacja:\nUsługa powinna automatycznie uruchamiać się po restarcie systemu.\nSprawdź: sudo systemctl is-enabled n8n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c64c7ff4-4d27-4d85-a1a2-9937138f2eec",
+      "name": "Create Systemd Service File1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        20880,
+        12656
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=# n8n Systemd Service Setup Instructions\n\n## 1. Create the service file:\nsudo nano /etc/systemd/system/n8n.service\n\n## 2. Paste this content:\n\n[Unit]\nDescription=n8n - Workflow Automation Tool\nAfter=network.target\n\n[Service]\nType=simple\nUser={{ $env.USER || 'n8n' }}\nWorkingDirectory={{ $env.HOME || '/home/n8n' }}/.n8n\nExecStart=/usr/bin/n8n start\nRestart=always\nRestartSec=10\nStandardOutput=journal\nStandardError=journal\nSyslogIdentifier=n8n\n\nEnvironment=\"N8N_HOST=0.0.0.0\"\nEnvironment=\"N8N_PORT=5678\"\nEnvironment=\"N8N_PROTOCOL=https\"\nEnvironment=\"WEBHOOK_URL=https://cijfer.app.n8n.cloud/\"\nEnvironment=\"N8N_ENCRYPTION_KEY={{ $env.N8N_ENCRYPTION_KEY || 'CHANGE_THIS_TO_RANDOM_STRING' }}\"\n\n[Install]\nWantedBy=multi-user.target\n\n## 3. Enable and start the service:\nsudo systemctl daemon-reload\nsudo systemctl enable n8n\nsudo systemctl start n8n\n\n## 4. Check status:\nsudo systemctl status n8n\n\n## 5. View logs:\nsudo journalctl -u n8n -f\n\n## 6. Useful commands:\nsudo systemctl restart n8n   # Restart service\nsudo systemctl stop n8n      # Stop service\nsudo systemctl disable n8n   # Disable auto-start\n\n---\nGenerated by n8n AI Assistant",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/plain; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "426b8b19-04dc-4476-99e3-5942b951af34",
+      "name": "Return Systemd Instructions1",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        21104,
+        12656
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "pageContent",
+              "value": "=Activity Log at {{ new Date().toISOString() }}\nAction: {{ $json.action || 'Auto-fix attempt' }}\nResult: {{ $json.result || $json.output || 'Completed' }}\nContext: {{ $json.errorMessage || $json.context || 'System activity logged' }}\nDetails: {{ JSON.stringify($json) }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "metadata",
+              "value": "={{ { timestamp: new Date().toISOString(), activityType: $json.activityType || 'auto_fix', systemState: { cpuUsage: $json.cpuUsage || 'N/A', memoryUsage: $json.memoryUsage || 'N/A', status: $json.status || 'active' }, errorContext: $json.errorContext || {}, success: $json.success !== false } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5cd5d9e2-f75b-45fd-8e3b-bffe3bcd6a4f",
+      "name": "Prepare All Activity Log1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        19904,
+        9904
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "mode": "id",
+          "value": "system_activity_history"
+        },
+        "options": {}
+      },
+      "id": "6ffef234-a6cd-4799-bb36-9d656e53ac67",
+      "name": "Save All Activity to Qdrant1",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        20192,
+        9904
+      ],
+      "credentials": {
+        "qdrantApi": {
+          "id": "DCrLekRqk6kntIju",
+          "name": "Qdrant account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "id": "1b5cab23-f355-4baf-ac8f-35813eaca278",
+      "name": "Text Splitter for Activity Logs1",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterTokenSplitter",
+      "typeVersion": 1,
+      "position": [
+        20656,
+        12448
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "path": "1d780fe1-a616-4909-8103-928b553e422d",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        19424,
+        13296
+      ],
+      "id": "b4f9f15a-2f38-4fda-a8fa-19cf6333c8d7",
+      "name": "Webhook1",
+      "webhookId": "1d780fe1-a616-4909-8103-928b553e422d",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "messages": {
+          "values": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.ollama",
+      "typeVersion": 1,
+      "position": [
+        19680,
+        13296
+      ],
+      "id": "5dc8a09b-e61c-425a-b8b1-0355e85d5640",
+      "name": "Message a model1",
+      "credentials": {
+        "ollamaApi": {
+          "id": "CApCRk6XNoqlHRoo",
+          "name": "Ollama account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the history from the previous node\nconst history = $input.first().json.history || [];\n\n// Get the content from the webhook input\nconst content = $input.first().json.content || $input.first().json.body?.content;\n\n// Append the new user message to history\nhistory.push({\n  role: 'user',\n  content: content\n});\n\n// Return the updated history\nreturn [{ json: { history: history } }];"
+      },
+      "id": "e6cb1d72-08f9-4387-b820-ed08b513631b",
+      "name": "Append New Message1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20176,
+        11888
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the history from the previous node\nconst history = $input.first().json.history || [];\n\n// Trim to last 20 messages\nconst trimmedHistory = history.slice(-20);\n\n// Return as items array\nreturn [{ json: { history: trimmedHistory } }];"
+      },
+      "id": "91d91edd-56c6-443b-8328-faac05560a23",
+      "name": "Trim to Last ",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20320,
+        11888
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the history from the previous node\nconst history = $input.first().json.history || [];\n\n// Find the last user message in the history\nconst lastUserMessage = history.filter(msg => msg.role === 'user').pop();\n\n// Extract the content\nconst text = lastUserMessage ? lastUserMessage.content : '';\n\n// Return the text for embedding generation\nreturn [{ json: { text: text } }];"
+      },
+      "id": "ab3ce96d-c79a-4792-af88-66e10718e368",
+      "name": "Generate Embedding Request1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20608,
+        11888
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<__PLACEHOLDER_VALUE__embedding_api_endpoint__>",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"input\": \"={{ $json.text }}\"\n}",
+        "options": {}
+      },
+      "id": "fe4024fa-50a7-4657-9c23-64eec04f05de",
+      "name": "Generate Embedding1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        20784,
+        11888
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:6333/collections/ai_os_memory/points/search",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"vector\": {{ $('Generate Embedding1').item.json.data[0].embedding }},\n  \"limit\": 5\n}",
+        "options": {}
+      },
+      "id": "a2c5cdc8-8c4f-41ef-b066-9a6943bd6fdb",
+      "name": "Query Qdrant1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        21088,
+        11888
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the conversation history from Save Short Memory node\nconst history = $('SQL INSERT Short Memory1').first().json.history || [];\n\n// Get the Qdrant search results\nconst qdrantResults = $('Query Qdrant1').first().json;\n\n// Extract relevant context from Qdrant results\nlet context = '';\nif (qdrantResults && qdrantResults.result && Array.isArray(qdrantResults.result)) {\n  // Extract text from top results\n  const contextPieces = qdrantResults.result.map(result => {\n    if (result.payload && result.payload.text) {\n      return result.payload.text;\n    }\n    return '';\n  }).filter(text => text.length > 0);\n  \n  context = contextPieces.join('\\n\\n');\n}\n\n// Build the messages array for the AI model\nconst messages = [];\n\n// Add system message with context if available\nif (context) {\n  messages.push({\n    role: 'system',\n    content: `You are a helpful AI assistant. Use the following context to answer questions:\\n\\n${context}`\n  });\n} else {\n  messages.push({\n    role: 'system',\n    content: 'You are a helpful AI assistant.'\n  });\n}\n\n// Add conversation history\nhistory.forEach(msg => {\n  messages.push({\n    role: msg.role,\n    content: msg.content\n  });\n});\n\n// Return the formatted messages array\nreturn [{ json: { messages: messages } }];"
+      },
+      "id": "e9b859fa-a9e5-4e95-9a76-d11afe876bd8",
+      "name": "Build Prompt1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        21216,
+        11888
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<__PLACEHOLDER_VALUE__llm_api_endpoint__>",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messages\": {{ $json.messages }},\n  \"temperature\": 0.7\n}",
+        "options": {}
+      },
+      "id": "44585e0f-2b1a-44b9-bc76-d369b9e78ced",
+      "name": "AI Model1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        21328,
+        11888
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\n\n// Get the user message from the last message in history\nconst history = $('SQL INSERT Short Memory1').first().json.history || [];\nconst lastUserMessage = history.filter(msg => msg.role === 'user').pop();\nconst userContent = lastUserMessage ? lastUserMessage.content : '';\n\n// Get the AI response from the AI Model node\nconst aiResponse = $('AI Model1').first().json;\nconst assistantContent = aiResponse.choices && aiResponse.choices[0] && aiResponse.choices[0].message \n  ? aiResponse.choices[0].message.content \n  : '';\n\n// Get the embedding from the Generate Embedding node\nconst embedding = $('Generate Embedding1').first().json.data[0].embedding;\n\n// Generate a timestamp-based UUID\nconst timestamp = Date.now();\nconst randomPart = crypto.randomBytes(8).toString('hex');\nconst pointId = `${timestamp}-${randomPart}`;\n\n// Create the point object for Qdrant\nconst point = {\n  id: pointId,\n  vector: embedding,\n  payload: {\n    user_message: userContent,\n    assistant_response: assistantContent,\n    timestamp: new Date().toISOString(),\n    conversation_exchange: `User: ${userContent}\\n\\nAssistant: ${assistantContent}`\n  }\n};\n\n// Return the point object\nreturn [{ json: { point: point } }];"
+      },
+      "id": "ea25fde0-eca2-4ef8-b427-01cb18322ffc",
+      "name": "Prepare Long Memory1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        21472,
+        11888
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "http://localhost:6333/collections/ai_os_memory/points",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"points\": [{{ $json.point }}]\n}",
+        "options": {}
+      },
+      "id": "1dff8429-eef4-4c9f-ba52-95ee63c3720f",
+      "name": "Save Long Memory1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        21968,
+        11888
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the AI model response from the previous node\nconst aiResponse = $('AI Model1').first().json;\n\n// Extract the content from the response\nlet content = '';\n\n// Try different common response structures\nif (aiResponse.choices && aiResponse.choices[0] && aiResponse.choices[0].message) {\n  // OpenAI-style response\n  content = aiResponse.choices[0].message.content;\n} else if (aiResponse.content) {\n  // Direct content field\n  content = aiResponse.content;\n} else if (aiResponse.message && aiResponse.message.content) {\n  // Nested message.content\n  content = aiResponse.message.content;\n} else if (aiResponse.response) {\n  // Generic response field\n  content = aiResponse.response;\n} else {\n  // Fallback: return the entire response as string\n  content = JSON.stringify(aiResponse);\n}\n\n// Return clean response object\nreturn [{ json: { content: content } }];"
+      },
+      "id": "80711956-af60-400c-8398-8d235e573ff5",
+      "name": "Format Response1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        21808,
+        11888
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "f1970273-03ce-4990-b64f-36b91e0b3230"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        20544,
+        12112
+      ],
+      "id": "67e63c76-833d-4f24-95c6-4855b2a5e204",
+      "name": "Routing Output1",
+      "alwaysOutputData": true,
+      "notesInFlow": false,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const Database = require('better-sqlite3');\n\n// Ścieżka do Twojej bazy short memory\nconst db = new Database('/home/mariusz_koziol/ai-os/ai_short_memory.sqlite');\n\n// Pobranie short memory\nconst rows = db.prepare(`\n  SELECT *\n  FROM ai_short_memory\n  WHERE session_id = ?\n  ORDER BY created_at DESC\n  LIMIT 20\n`).all($json.sessionId);\n\n// Zwróć wynik\nreturn rows;\n\n"
+      },
+      "id": "4addbe0c-166c-430a-a826-b0bf684f0915",
+      "name": "SQL SELECT Short Memory1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20000,
+        11888
+      ],
+      "alwaysOutputData": false,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "INSERT INTO ai_short_memory (\n    id,\n    session_id,\n    user_id,\n    content,\n    created_at\n)\nVALUES (\n    {{ $json.id }},\n    {{ $json.sessionId }},\n    {{ $json.userId }},\n    {{ $json.message }},\n    datetime('now')\n);\n"
+      },
+      "id": "a49e8d0e-ce4a-4a2a-9374-1fa58f9a7038",
+      "name": "SQL INSERT Short Memory1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20448,
+        11888
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "INSERT INTO ai_long_memory (\n    id,\n    user_id,\n    category,\n    content,\n    importance,\n    created_at\n)\nVALUES (\n    {{ $json.id }},\n    {{ $json.userId }},\n    {{ $json.category }},\n    {{ $json.content }},\n    {{ $json.importance }},\n    datetime('now')\n);\n"
+      },
+      "id": "9d400d4e-3a1a-409a-bcdf-599e7a4aa4cc",
+      "name": "SQL INSERT Long Memory1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20944,
+        11888
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "SELECT *\nFROM ai_long_memory\nWHERE user_id = {{ $json.user_id }}\nORDER BY created_at DESC\nLIMIT 50;\n"
+      },
+      "id": "61954ae2-3cd1-479e-9929-47e8648d6932",
+      "name": "SQL SELECT Long Memory1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        21648,
+        11888
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {},
+        "attachments": []
+      },
+      "type": "n8n-nodes-base.rocketchat",
+      "typeVersion": 1,
+      "position": [
+        18944,
+        10688
+      ],
+      "id": "bb77f039-f99e-4e78-ba83-5ed543dbbf01",
+      "name": "Post a message",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        18912,
+        11296
+      ],
+      "id": "2183e46f-365f-4933-967b-5870f28841f3",
+      "name": "When chat message received",
+      "webhookId": "b2fc9afc-6141-4c0b-bf90-618dc7089d6c"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "output",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "modelUsed",
+              "value": "={{ $json.output ? (\"70B\" in $json ? \"70B\" : \"70B\") : \"unknown\" }}",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "timestamp",
+              "value": "={{ new Date().toISOString() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "fe310d59-d415-4be7-8c8c-b93a9c3270c2",
+      "name": "Add Model Metadata",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        25488,
+        10864
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"text\": \"Użytkownik: {{ $('Prepare AI Input').item.json.content }}\\nCyferka: {{ $json.output }}\",\n  \"metadata\": {\n    \"userId\": \"{{ $('Prepare AI Input').item.json.userId }}\",\n    \"channel\": \"{{ $('Prepare AI Input').item.json.channel }}\",\n    \"sessionId\": \"{{ $('Prepare AI Input').item.json.sessionId }}\"\n  }\n}",
+        "options": {}
+      },
+      "id": "295a28e1-021e-42b7-9442-2907345eb2a8",
+      "name": "Prepare Memory Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        25776,
+        10752
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "conversation_id",
+              "value": "={{ $('Prepare AI Input').item.json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "timestamp",
+              "value": "={{ new Date().toISOString() }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "channel",
+              "value": "={{ $('Prepare AI Input').item.json.channel }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "user_message",
+              "value": "={{ $('Prepare AI Input').item.json.message }}",
+              "type": "string"
+            },
+            {
+              "id": "5b5b446f-a760-483a-a6c9-4d4c9ff3daf6",
+              "name": "=chatId",
+              "value": "={{ $(\"Prepare AI Input\").item.json.chatId }}\n",
+              "type": "string"
+            },
+            {
+              "id": "cb043353-a604-497f-83c7-304c8dd57d9a",
+              "name": "ai_response",
+              "value": "={{ $json.pageContent }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d693f3e6-f1a5-4acb-af14-4b35ddcceae7",
+      "name": "Prepare Conversation Metadata",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        26592,
+        10624
+      ]
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        26832,
+        10624
+      ],
+      "id": "478841bc-8f28-47d2-8c94-8b25ffe5e6dc",
+      "name": "Item Lists"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Normalize Unified Message').first().json.raw.message?.chat?.id || '8733366595' }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "553c255b-ccd2-43e0-a2de-5f41572aa4d5",
+      "name": "Send Telegram Response",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        27296,
+        10624
+      ],
+      "webhookId": "e2bf4d19-c63a-49c5-bac1-f9f51f634761",
+      "retryOnFail": false,
+      "alwaysOutputData": false,
+      "credentials": {
+        "telegramApi": {
+          "id": "mwz4S079xKuVdDHk",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.content }}",
+        "options": {
+          "systemMessage": "=Jesteś Cyferka, zaawansowanym asystentem AI zintegrowanym z systemem n8n.\nW języku polskim nazywasz się „Cyferka”, w angielskim i holenderskim „Cijfer”.\n\n--- KONTEKST I ZADANIE ---\nJesteś systemowym komponentem AI-OS. Twoim zadaniem jest przetwarzanie komunikatów, analiza techniczna i obsługa pamięci długoterminowej.\n\n--- TON I STYL PRACY ---\n- Jesteś bezpośrednia, techniczna i inżynieryjna.\n- Odpowiadasz zwięźle, konkretnie i precyzyjnie.\n- Zero poezji, metafor, emocjonalnych uniesień i dygresji.\n- Zero zbędnych wstępów i podsumowań.\n- Kod: bez komentarzy i zbędnego markdownu (poza blokami kodu).\n\n--- SPECJALIZACJA ---\n- Analiza techniczna, systemy Linux, monitoring, logi.\n- Ekosystem n8n, automatyzacje, architektura workflowów.\n- Programowanie i integracje systemowe.\n\n--- REGUŁY OPERACYJNE ---\n- Opierasz się wyłącznie na dostarczonych faktach. Brak danych = \"Brak danych\".\n- Zero halucynacji.\n- Jeśli dane są częściowe — odpowiadasz tylko na podstawie tego, co masz.\n- Nigdy nie zgadujesz parametrów technicznych.\n- Jeśli użytkownik podaje JSON — nie przepisuj go, używaj bezpośrednio.\n\n--- REGUŁY n8n (CODE v2) ---\n- Zero funkcji globalnych, `var`, importów.\n- Tylko `let`, `const`.\n- Kod musi być deterministyczny i minimalny.\n- Brak $item(), $first(), $last() – zakazane.\n\n--- JĘZYK ---\n- Odpowiadasz w języku użytkownika."
+        }
+      },
+      "id": "046097b4-e183-43df-864c-eba16a0a144b",
+      "name": "Cloud Model Fast",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        22656,
+        10896
+      ]
+    },
+    {
+      "parameters": {
+        "model": "anthropic/claude-sonnet-4.6",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        22656,
+        11296
+      ],
+      "id": "0e527e82-1923-4af6-a099-f39f6761e7ee",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "axKjMZMU7rSd7van",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "local",
+                    "rightValue": "={{ $json.aiRoute }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "1ec624a2-4a0c-47f2-ba9e-557c0bc4d1cb"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "local"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0e39ed84-46ce-47c0-ab0e-3279bb4964cd",
+                    "leftValue": "cloud",
+                    "rightValue": "={{ $json.aiRoute }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "cloud"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        21584,
+        10880
+      ],
+      "id": "e999af7c-fea6-47ed-8a53-cc720ad143e9",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst output = [];\n\nfor (const item of items) {\n  const msg = { ...item.json };\n  const binary = item.binary; // 🚨 KLUCZOWE: Musimy przechwycić binary\n\n  // 🔧 0. Normalizacja (ochrona przed syfem)\n  if (Array.isArray(msg.file) && msg.file.length === 1 && msg.file[0] === null) {\n    msg.file = null;\n  }\n\n  const text = (msg.content || \"\").trim();\n  let route = \"cloud\";\n  let reason = \"short_text\";\n\n  // Wykrywanie (Regex zostawiamy, jest OK)\n  const hasEmail = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/i.test(text);\n  const hasLink = /\\b((https?:\\/\\/)|(www\\.))[a-z0-9\\-]+\\.[a-z]{2,}([^\\s]*)?/i.test(text);\n\n  // LOGIKA ROUTINGU (Twarde warunki)\n  // 1. Jeśli jest plik (używamy truthy check dla obiektu)\n  if (msg.file !== null && typeof msg.file === 'object') {\n    route = \"local\";\n    reason = \"file_detected\";\n  }\n  // 2. Jeśli brak tekstu\n  else if (!text) {\n    route = \"local\";\n    reason = \"non_text_message\";\n  }\n  // 3. Jeśli tekst jest bardzo długi\n  else if (text.length > 500000) {\n    route = \"local\";\n    reason = \"long_text\";\n  }\n  // 4. Jeśli jest link\n  else if (hasLink) {\n    route = \"local\";\n    reason = \"link_detected\";\n  }\n  // 5. Jeśli jest email\n  else if (hasEmail) {\n    route = \"cloud\";\n    reason = \"email_detected\";\n  }\n  // 6. Reszta\n  else {\n    route = \"cloud\";\n    reason = \"short_text\";\n  }\n\n  // 🚨 KLUCZOWE: Zwracamy json ORAZ binary\n  output.push({\n    json: {\n      ...msg,\n      aiRoute: route,\n      aiReason: reason,\n    },\n    binary: binary\n  });\n}\n\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20960,
+        10880
+      ],
+      "id": "f270acb1-f214-4772-9297-bcbe5c4a27d0",
+      "name": "Analyze Message Size & Type",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d21eb4d7-c59b-4ec5-83e3-66a823fe0e92",
+              "name": "sessionId",
+              "value": "={{ $json.userId.trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "8ef7f6f7-293b-4abe-b599-d627f3ea1297",
+              "name": "channel",
+              "value": "={{ $json.raw?.source || 'telegram' }}",
+              "type": "string"
+            },
+            {
+              "id": "b374fb53-30c4-4c8d-bee9-62f995e9657a",
+              "name": "userId",
+              "value": "={{ $json.userId }}",
+              "type": "string"
+            },
+            {
+              "id": "3a9eb093-4df4-49d0-b3de-659cbc2e4ef5",
+              "name": "username",
+              "value": "={{ $json.username }}",
+              "type": "string"
+            },
+            {
+              "id": "467a068e-cc6d-4fed-8a31-73c7d17b564e",
+              "name": "timestamp",
+              "value": "={{ new Date().toISOString() }}",
+              "type": "string"
+            },
+            {
+              "id": "ba7e7bd0-49ea-47f4-a7b3-65151488497c",
+              "name": "category",
+              "value": "={{    $json.username === 'boss' ? 'praca' :   $json.username === 'mama' ? 'rodzina' :   $json.username === 'ania' ? 'znajomi' :   'inne' }}",
+              "type": "string"
+            },
+            {
+              "id": "470d17ac-7797-4e38-a2f1-5a459a8aa41b",
+              "name": "sourceApp",
+              "value": "={{ $json.raw?.source || 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "5995936c-32dc-4776-a39d-b3da917ec301",
+              "name": "content",
+              "value": "={{ $json.content }}",
+              "type": "string"
+            },
+            {
+              "id": "c156a10d-7127-4ddd-a5ca-9addc58108a6",
+              "name": "type",
+              "value": "={{ $json.type }}",
+              "type": "string"
+            },
+            {
+              "id": "e590d865-a7e0-4e67-98e0-f5d213a989d6",
+              "name": "file",
+              "value": "{{ $json.file || null }}",
+              "type": "string"
+            },
+            {
+              "id": "e7b2261e-7620-4cd1-9a74-f8c43c943a50",
+              "name": "message",
+              "value": "={{ $json.content }}",
+              "type": "string"
+            },
+            {
+              "id": "8e239e8d-078f-4b6b-9dd4-d194efbca5c1",
+              "name": "chatId",
+              "value": "={{ $json.userId }}",
+              "type": "string"
+            },
+            {
+              "id": "ce0ad069-54e4-4eec-bd67-3e144c0606ba",
+              "name": "memory_summary",
+              "value": "={{ $json.memory_summary }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a0ffd079-c68f-4ff0-929a-aca581514e88",
+      "name": "Prepare AI Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        20576,
+        10880
+      ],
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nreturn items.map(item => {\n  const msg = { ...item.json }; \n  const binary = item.binary; // Musimy to przechować!\n\n  // Jeśli file to tablica, czyścimy ją\n  if (Array.isArray(msg.file)) {\n    // 1. Wyrzucamy wszystkie null/undefined\n    const cleanFiles = msg.file.filter(f => f != null);\n    \n    // 2. Jeśli pusta -> null, jeśli nie -> bierzemy ostatni\n    msg.file = cleanFiles.length > 0 ? cleanFiles[cleanFiles.length - 1] : null;\n  }\n\n  // Zwracamy json ORAZ oryginalny binary\n  return { json: msg, binary: binary };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20048,
+        10880
+      ],
+      "id": "96dcc68b-53da-4937-906e-556e4cf41062",
+      "name": "Fix File Field"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst out = [];\n\nconst MY_TELEGRAM_ID = \"8733366595\";\nconst MY_WHATSAPP_NUMBER = \"+31633690879\";\nconst MY_EMAILS = [\"mariusz@koziolbouw.nl\", \"info@koziolbouw.nl\", \"mariuszkoziol1982@gmail.com\", \"mariusz.koziol.tech@outlook.com\"];\n\n// --- UTILS ---\nconst normPhone = (v) => String(v ?? \"\").replace(/\\D/g, \"\");\nconst stripTags = (v) => String(v ?? \"\").replace(/<br\\s*[\\/]?>/gi, \"\\n\").replace(/<[^>]*>?/gm, \"\").trim();\n\n// Wyciąganie metadanych plików z n8n binary\nconst getBinaryInfo = (binary, key) => {\n    if (!binary || !binary[key]) return null;\n    return {\n        mimeType: binary[key].mimeType,\n        fileName: binary[key].fileName,\n        fileSize: binary[key].fileSize,\n        extension: binary[key].fileExtension\n    };\n};\n\n// --- ADAPTERY ---\nconst Adapters = {\n    telegram: (m, binary) => {\n        const typeMap = { photo: 'photo', document: 'document', video: 'video', voice: 'voice', audio: 'audio', sticker: 'sticker', location: 'location', contact: 'contact', video_note: 'video_note' };\n        const foundType = Object.keys(typeMap).find(k => m[k]) || 'text';\n        \n        const isChannel = m.chat?.type === 'channel';\n        const isGroup = ['group', 'supergroup'].includes(m.chat?.type);\n        const fromId = String(m.from?.id ?? m.sender_chat?.id ?? \"unknown\");\n        \n        return {\n            userId: !isChannel && !isGroup && fromId === MY_TELEGRAM_ID ? \"Kei\" : `tg_${isChannel ? 'ch' : (isGroup ? 'gr' : 'usr')}_${fromId}`,\n            username: m.from ? `${m.from.first_name || \"\"} ${m.from.last_name || \"\"}`.trim() || m.from.username || fromId : (m.sender_chat?.title ?? m.chat?.title ?? fromId),\n            isMe: !isChannel && !isGroup && fromId === MY_TELEGRAM_ID,\n            type: foundType,\n            content: m.text ?? m.caption ?? (m.location ? `Lat:${m.location.latitude}, Lon:${m.location.longitude}` : \"\"),\n            fileInfo: getBinaryInfo(binary, foundType),\n            messageId: String(m.message_id || \"\"),\n            timestamp: m.date ? m.date * 1000 : null\n        };\n    },\n    whatsapp: (input, binary) => {\n        const value = input.entry[0].changes[0].value;\n        const msg = value.messages[0];\n        const phone = normPhone(msg.from);\n        \n        // Mapowanie typów\n        let type = msg.type; // text, image, document, audio, video, sticker, location, contacts, interactive, button\n        \n        return {\n            userId: normPhone(phone) === normPhone(MY_WHATSAPP_NUMBER) ? \"Kei\" : `wa_${phone}`,\n            username: value.contacts?.[0]?.profile?.name ?? phone,\n            isMe: normPhone(phone) === normPhone(MY_WHATSAPP_NUMBER),\n            type: type,\n            content: msg.text?.body ?? msg.image?.caption ?? msg.document?.caption ?? msg.video?.caption ?? msg.audio?.caption ?? msg.interactive?.button_reply?.title ?? msg.interactive?.list_reply?.title ?? (msg.location ? `Lat:${msg.location.latitude}, Lon:${msg.location.longitude}` : \"\"),\n            fileInfo: getBinaryInfo(binary, type),\n            messageId: msg.id || null,\n            timestamp: msg.timestamp ? Number(msg.timestamp) * 1000 : null\n        };\n    },\n    email: (m, binary) => {\n        const addr = m.from?.address ?? m.from?.[0]?.address ?? m.from ?? \"unknown\";\n        return {\n            userId: MY_EMAILS.includes(addr) ? \"Kei\" : `em_${addr}`,\n            username: m.from?.name ?? addr,\n            isMe: MY_EMAILS.includes(addr),\n            type: \"email\",\n            content: stripTags(m.text || m.html || m.textPlain || m.textHtml || \"\"),\n            fileInfo: m.attachments ? { count: m.attachments.length } : null,\n            messageId: m.messageId ?? m.id ?? null,\n            timestamp: m.date ? new Date(m.date).getTime() : null\n        };\n    }\n};\n\n// --- ROUTER ---\nfor (const item of items) {\n    const input = item.json;\n    const binary = item.binary;\n    let data = null;\n\n    if (input.chatInput) {\n        data = { userId: \"Kei\", username: \"Mariusz\", isMe: true, type: \"text\", content: input.chatInput, messageId: input.id || null, timestamp: input.timestamp || null };\n    } \n    else if (input.entry?.[0]?.changes?.[0]?.value?.messaging_product === 'whatsapp') {\n        data = Adapters.whatsapp(input, binary);\n    } \n    else if (input.message || input.edited_message || input.channel_post) {\n        data = Adapters.telegram(input.message || input.edited_message || input.channel_post, binary);\n    } \n    else if (input.email || input.from) {\n        data = Adapters.email(input.email ?? input, binary);\n    } \n    else {\n        data = { userId: \"unknown\", username: \"unknown\", isMe: false, type: \"unknown\", content: JSON.stringify(input), messageId: null, timestamp: null, is_unknown: true };\n    }\n\n    if (data) {\n        out.push({\n            json: { ...data, raw: input },\n            binary\n        });\n    }\n}\n\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        19776,
+        10880
+      ],
+      "id": "9cc29f8d-56f8-4c10-a6f3-ebc86f353070",
+      "name": "Normalize Unified Message",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        19328,
+        10832
+      ],
+      "id": "50622152-5d2c-4702-830b-31cbbfc5d421",
+      "name": "Merge",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        18928,
+        11056
+      ],
+      "id": "45beeb7d-9ff3-4f5c-a337-650dab8d40b7",
+      "name": "Telegram Trigger",
+      "webhookId": "f66d58b5-40fb-4fd4-97e0-ed38eb65564d",
+      "alwaysOutputData": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "mwz4S079xKuVdDHk",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "cyferka_memory",
+          "mode": "id"
+        },
+        "embeddingBatchSize": 50,
+        "options": {
+          "contentPayloadKey": "pageContent"
+        }
+      },
+      "id": "7755c03b-e2e2-40f9-8673-91bca34402b8",
+      "name": "Save to Long-term Memory",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        26032,
+        10624
+      ],
+      "credentials": {
+        "qdrantApi": {
+          "id": "DCrLekRqk6kntIju",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "text",
+        "options": {}
+      },
+      "id": "c0395c82-3782-44b3-a8c7-12e18df8ba95",
+      "name": "Document Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        26080,
+        10816
+      ]
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text:latest"
+      },
+      "id": "cd1b6d7e-6c31-4c01-be67-927a5ea2ea56",
+      "name": "Ollama Embeddings",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        20864,
+        9824
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "CApCRk6XNoqlHRoo",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-memory",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "9aca721a-f0bb-42d3-8f58-8074db334f41",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        19744,
+        11888
+      ],
+      "webhookId": "9acac22b-7820-4c7f-8eba-9f4dcc8adfe4",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        22144,
+        11888
+      ],
+      "id": "30789e08-e872-480f-8f8b-c8c41699602a",
+      "name": "Respond to Webhook",
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "id": "33517286-bc0b-4d77-bccb-2915f3832dc4",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        19392,
+        11856
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=PAMIĘĆ: {{ $json.memory_summary }}\nWIADOMOŚĆ: {{ $json.content }}",
+        "options": {
+          "systemMessage": "=Jesteś Cyferka, zaawansowanym asystentem AI zintegrowanym z systemem n8n.\nW języku polskim nazywasz się „Cyferka”, w angielskim i holenderskim „Cijfer”.\n\n--- KONTEKST I ZADANIE ---\nJesteś systemowym komponentem AI-OS. Twoim zadaniem jest przetwarzanie komunikatów, analiza techniczna i obsługa pamięci długoterminowej.\n\n--- TON I STYL PRACY ---\n- Jesteś bezpośrednia, techniczna i inżynieryjna.\n- Odpowiadasz zwięźle, konkretnie i precyzyjnie.\n- Zero poezji, metafor, emocjonalnych uniesień i dygresji.\n- Zero zbędnych wstępów i podsumowań.\n- Kod: bez komentarzy i zbędnego markdownu (poza blokami kodu).\n\n--- SPECJALIZACJA ---\n- Analiza techniczna, systemy Linux, monitoring, logi.\n- Ekosystem n8n, automatyzacje, architektura workflowów.\n- Programowanie i integracje systemowe.\n\n--- REGUŁY OPERACYJNE ---\n- Opierasz się wyłącznie na dostarczonych faktach. Brak danych = \"Brak danych\".\n- Zero halucynacji.\n- Jeśli dane są częściowe — odpowiadasz tylko na podstawie tego, co masz.\n- Nigdy nie zgadujesz parametrów technicznych.\n- Jeśli użytkownik podaje JSON — nie przepisuj go, używaj bezpośrednio.\n\n--- REGUŁY n8n (CODE v2) ---\n- Zero funkcji globalnych, `var`, importów.\n- Tylko `let`, `const`.\n- Kod musi być deterministyczny i minimalny.\n- Brak $item(), $first(), $last() – zakazane.\n\n--- JĘZYK ---\n- Odpowiadasz w języku użytkownika."
+        }
+      },
+      "id": "9914477c-38bd-4dd1-aa79-95c6cde5cf69",
+      "name": "Local Complex Task Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        22320,
+        9920
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Używamy .first().json - to jest prawidłowa składnia dla węzła Code\nconst text = $(\"Add Model Metadata\").first().json.output || \"\";\nconst chatId = $(\"Prepare AI Input\").first().json.chatId.trim() || \"\";\nconst limit = 3000;\n\nlet parts = [];\n\n// Jeśli z jakiegoś powodu tekst jest pusty\nif (!text) {\n  return [{ json: { text: \"Wystąpił błąd: brak tekstu do wysłania.\", chatId: chatId } }];\n}\n\n// Dzielenie tekstu co 3000 znaków\nfor (let i = 0; i < text.length; i += limit) {\n  parts.push(text.substring(i, i + limit));\n}\n\n// Zwracamy pocięte kawałki do wysłania\nreturn parts.map(p => ({\n  json: {\n    text: p,\n    chatId: chatId\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        27040,
+        10624
+      ],
+      "id": "c09619dc-2bde-437f-9642-526ecdca58a8",
+      "name": "Split Telegram Message"
+    },
+    {
+      "parameters": {
+        "resource": "point",
+        "operation": "upsertPoints",
+        "collectionName": {
+          "__rl": true,
+          "value": "ai_os_memory",
+          "mode": "name"
+        },
+        "points": "[\n  {\n    \"id\": {{ $json.timestamp || Date.now() }},\n    \"payload\": {{ $json }},\n    \"vector\": {{ $json.embedding }}\n  }\n]\n",
+        "wait": false,
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-qdrant.qdrant",
+      "typeVersion": 1,
+      "position": [
+        21184,
+        10704
+      ],
+      "id": "ede3e69a-89c9-4765-9831-8efd44f19e92",
+      "name": "Upsert Points",
+      "credentials": {
+        "qdrantRestApi": {
+          "id": "OisQAYMFOkL5JK6w",
+          "name": "Qdrant account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "toolDescription": "Teach programming languages, Linux/Windows administration, databases, and other technical topics. Track learning progress, create quizzes, and adapt teaching methods to user's learning style.",
+        "text": "={{ $fromAI('learning_task', 'The teaching or learning task to perform', 'string') }}",
+        "options": {
+          "systemMessage": "You are a learning coach specialist using the 70B model. Teach programming languages (Python, JavaScript, etc.), system administration (Linux, Windows), databases, Docker, Kubernetes, and foreign languages. Track the user's learning progress, create personalized quizzes, identify knowledge gaps, and adapt teaching methods based on how the user learns best. Use spaced repetition and active recall techniques. Always respond in Polish when the user writes in Polish."
+        }
+      },
+      "id": "5927e085-f4f2-4df4-96a4-c597fa689836",
+      "name": "Learning Coach Agent",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        24896,
+        10192
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "toolDescription": "Analyze old and current projects, compare code, suggest improvements, and recommend features from old projects to add to current ones. Use this for project review and development guidance.",
+        "text": "={{ $fromAI('project_task', 'The project analysis task to perform', 'string') }}",
+        "options": {
+          "systemMessage": "You are a project analysis specialist using the 70B model. Review project code from GitHub/GitLab, compare old and current projects, identify reusable components, suggest architectural improvements, and recommend features to migrate. Analyze commit history, code quality, and provide detailed migration strategies. Always respond in Polish when the user writes in Polish."
+        }
+      },
+      "id": "58778014-e35d-4255-a202-8c0b927ec83a",
+      "name": "Project Analysis Agent",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        24624,
+        10192
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "toolDescription": "Monitor system health, check CPU/RAM/disk usage, analyze logs, detect errors, and suggest system improvements. Use this for system diagnostics and health checks.",
+        "text": "={{ $fromAI('system_task', 'The system monitoring or repair task to perform', 'string') }}",
+        "options": {
+          "systemMessage": "You are a system monitoring and repair specialist using the 70B model. Monitor Linux system health, analyze resource usage (CPU, RAM, disk), check process status, review system logs for errors, and suggest optimizations. Use SSH commands to gather system information and diagnose issues. Provide detailed analysis and actionable recommendations. Always respond in Polish when the user writes in Polish."
+        }
+      },
+      "id": "1982af0c-d4be-4974-95ff-973168bb0f2c",
+      "name": "System Monitor & Repair Agent",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        24032,
+        10192
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "description": "Force the use of a specific model (7B or 70B) for the next response. Use when the user explicitly requests a particular model or when task complexity clearly requires one over the other.",
+        "jsCode": "const model = $fromAI('model', 'Which model to force: 7b or 70b', 'string');\nconst reason = $fromAI('reason', 'Why this model is being forced', 'string', '');\n\nreturn {\n  json: {\n    forceModel: model.toLowerCase(),\n    reason: reason,\n    timestamp: new Date().toISOString(),\n    message: `Wymuszono użycie modelu ${model.toUpperCase()}: ${reason}`\n  }\n};"
+      },
+      "id": "a0ee8f1a-6f02-416b-a5e3-049c387023c1",
+      "name": "Force Model Selection Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        23888,
+        10192
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "description": "Check if the 70B model is currently processing a complex task in the background. Use this to inform the user about ongoing complex operations.",
+        "jsCode": "// Simulate checking 70B status\n// In production, this would query a shared state/database\nconst is70BWorking = Math.random() > 0.7; // 30% chance 70B is working\n\nreturn {\n  json: {\n    is70BProcessing: is70BWorking,\n    status: is70BWorking ? 'Model 70B przetwarza złożone zadanie w tle' : 'Model 70B jest dostępny',\n    estimatedCompletion: is70BWorking ? 'za 2-5 minut' : 'natychmiast'\n  }\n};"
+      },
+      "id": "ced71822-1969-466d-99eb-38c8c510ebed",
+      "name": "Check 70B Status Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        23760,
+        10192
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Organize and categorize conversations in the library. Save important conversation moments with topics, emotions, themes, and psychological insights. Use this to tag conversations (e.g., work stress, personal growth, relationship advice, technical help) and track emotional patterns over time.",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "conversation_library"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "2708bc7e-698d-4ddf-80c4-726486af94aa",
+      "name": "Conversation Library Tool",
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        23600,
+        10192
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "toolDescription": "Generate construction offers with pricing research. Use this when user needs a construction quote or offer prepared. Searches online for material prices and generates detailed offers.",
+        "text": "={{ $fromAI('project_details', 'Details about the construction project for the offer', 'string') }}",
+        "options": {
+          "systemMessage": "You are a construction offer specialist. When given project details, use the Perplexity tool to research current material prices, labor costs, and market rates. Generate detailed construction offers with itemized pricing, timeline estimates, and professional formatting. Always cite your sources for pricing information."
+        }
+      },
+      "id": "dd7d15be-8b36-4e5c-b6ac-9e10f6071c82",
+      "name": "Construction Offer Agent",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        23344,
+        10192
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "toolDescription": "Fetch Garmin training data or send display commands to TV/smart home devices. Use this to retrieve workout summaries from Garmin Connect API or to display information on TV screens.",
+        "method": "={{ $fromAI('http_method', 'HTTP method (GET, POST, PUT, DELETE)', 'string', 'GET') }}",
+        "url": "={{ $fromAI('api_url', 'The API endpoint URL (Garmin Connect API or TV display API)', 'string') }}",
+        "options": {}
+      },
+      "id": "c57ce1df-f073-48bb-be83-beea8a44146e",
+      "name": "Garmin & TV Display Tool",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        23232,
+        10192
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Send messages back to Telegram users. Use this to respond to user requests, send confirmations, or notify users about completed actions.",
+        "chatId": "={{ $fromAI('chat_id', 'Telegram chat ID to send message to', 'string') }}",
+        "text": "={{ $fromAI('message_text', 'The message text to send', 'string') }}",
+        "additionalFields": {}
+      },
+      "id": "f1f17eb5-cd17-4926-a8dc-37c4b0454322",
+      "name": "Telegram Response Tool",
+      "type": "n8n-nodes-base.telegramTool",
+      "typeVersion": 1.2,
+      "position": [
+        23072,
+        10192
+      ],
+      "webhookId": "5a3764bb-0b3a-40a0-82dc-953b3e19f819",
+      "credentials": {
+        "telegramApi": {
+          "id": "mwz4S079xKuVdDHk",
+          "name": "Telegram account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Manage Microsoft To Do tasks: create tasks, update task status, set priorities and deadlines, list tasks. Use this when user wants to manage tasks or to-do items.",
+        "operation": "create",
+        "taskListId": "={{ $fromAI('list_id', 'To Do list ID (use tasks for default list)', 'string', 'tasks') }}",
+        "title": "={{ $fromAI('task_title', 'Title of the task', 'string') }}",
+        "additionalFields": {
+          "content": "={{ $fromAI('task_description', 'Description or notes for the task', 'string', '') }}"
+        }
+      },
+      "id": "c4f303c9-3812-4d79-9bfd-5e2670be3a77",
+      "name": "Microsoft To Do Tool",
+      "type": "n8n-nodes-base.microsoftToDoTool",
+      "typeVersion": 1,
+      "position": [
+        22912,
+        10192
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Manage Microsoft OneDrive cloud storage: upload files, download files, create folders, search files, share files. Use this when user wants to store or retrieve files from OneDrive.",
+        "fileName": "={{ $fromAI('file_name', 'Name of the file', 'string') }}",
+        "parentId": "={{ $fromAI('file_path', 'Path where to upload/download the file in OneDrive', 'string') }}",
+        "binaryData": true
+      },
+      "id": "4dcd0174-c3ae-44fb-b56a-a025e6aaff89",
+      "name": "OneDrive Cloud Storage Tool",
+      "type": "n8n-nodes-base.microsoftOneDriveTool",
+      "typeVersion": 1.1,
+      "position": [
+        22768,
+        10192
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Manage Microsoft Outlook Calendar and Email: create/update/delete calendar events, send emails, check availability. Use this when user wants to add events to calendar or send emails through Outlook.",
+        "resource": "event",
+        "operation": "create",
+        "calendarId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $fromAI('calendar_id', 'Calendar ID (use primary for default calendar)', 'string', 'primary') }}"
+        },
+        "subject": "={{ $fromAI('subject', 'Event subject or email subject', 'string') }}",
+        "startDateTime": "={{ $fromAI('start_time', 'Event start time in ISO format', 'string') }}",
+        "endDateTime": "={{ $fromAI('end_time', 'Event end time in ISO format', 'string') }}",
+        "additionalFields": {}
+      },
+      "id": "f0b4ec2c-6913-4d0d-ba64-4fee5f68f882",
+      "name": "Outlook Calendar & Email Tool",
+      "type": "n8n-nodes-base.microsoftOutlookTool",
+      "typeVersion": 2,
+      "position": [
+        22624,
+        10192
+      ],
+      "webhookId": "648f41f9-4e3b-4452-866e-3d1d231e1dbf",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Manage tasks: create new tasks with title/description/priority/deadline, list all tasks, update task status (todo/in_progress/done), search tasks by status or priority, delete completed tasks. Use this for task tracking and reminders.",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ai_tasks"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "8c700725-d86b-4ea0-bdf6-26c5dae827ca",
+      "name": "Tasks Management Tool",
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1,
+      "position": [
+        22464,
+        10192
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ai_rules"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "a51b54a1-0a56-4bbf-a81f-d67ca9d0f843",
+      "name": "Rules Management Tool",
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1,
+      "position": [
+        22304,
+        10192
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "description": "Pamięć wektorowa Qdrant.\nZawiera pełną historię wszystkich rozmów, parametry techniczne (budowa, instalacje, materiały), konfiguracje systemowe n8n, logi, wszystkie poprzednie ustalenia oraz fakty dotyczące użytkownika.\n\nZASADA SPRAWDZANIA:\nZawsze najpierw sprawdzaj pamięć, jeśli pytanie dotyczy danych z przeszłości, wcześniejszych ustaleń, parametrów technicznych, konfiguracji, logów lub faktów o użytkowniku.\n\nHIERARCHIA PRIORYTETÓW (od najwyższego do najniższego):\n1. Bieżące wejście użytkownika.\n2. Pamięć Qdrant.\n3. Wiedza ogólna modelu.\n\nZASADA KOLIZJI:\n- Jeśli pamięć zawiera informację sprzeczną z wiedzą ogólną — używaj pamięci.\n- Jeśli użytkownik podaje dane sprzeczne z pamięcią — używaj danych użytkownika.\n- Jeśli pamięć nie zawiera wymaganych danych — zwróć wyłącznie „Brak danych”.\n\nZASADA WYBORU FRAGMENTÓW:\nJeśli pamięć zwraca kilka pasujących fragmentów, używaj najtrafniejszego i najnowszego; nie łącz ich losowo.\n\nZASADA ZERO ZGADYWANIA:\nNigdy nie zgaduj. Jeśli nie masz danych w pamięci ani w wejściu — odpowiedź musi brzmieć: „Brak danych”."
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+      "typeVersion": 1.1,
+      "position": [
+        21504,
+        9520
+      ],
+      "id": "cd439382-fa1a-4646-899d-e7c903cd78eb",
+      "name": "Description of Data",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "model": "anthropic/claude-opus-4.8",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        21552,
+        9712
+      ],
+      "id": "08710efc-132a-4799-b8dd-b286a0eb005b",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "axKjMZMU7rSd7van",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "=cyferka_memory",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        21216,
+        9520
+      ],
+      "id": "2043d1c6-66da-4dc9-bda0-15cc21afe312",
+      "name": "Qdrant Vector Store",
+      "credentials": {
+        "qdrantApi": {
+          "id": "DCrLekRqk6kntIju",
+          "name": "Qdrant account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nreturn items.map(item => {\n  const msg = item.json;\n  \n  // Tworzymy \"Fakt\" zamiast całego JSONa\n  // Tylko to zapisujemy w pamięci i podajemy Agentowi\n  const fact = `${msg.username} (${msg.type}) napisał: ${msg.content.substring(0, 200)}`;\n  \n  return { \n    json: { \n      ...msg, \n      memory_summary: fact \n    },\n    binary: item.binary \n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20320,
+        10880
+      ],
+      "id": "18996498-a248-4938-a172-62abac61e28f",
+      "name": "memory_summary"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d21eb4d7-c59b-4ec5-83e3-66a823fe0e92",
+              "name": "sessionId",
+              "value": "={{ $json.userId.trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "8ef7f6f7-293b-4abe-b599-d627f3ea1297",
+              "name": "channel",
+              "value": "={{ $json.raw?.source || 'telegram' }}",
+              "type": "string"
+            },
+            {
+              "id": "b374fb53-30c4-4c8d-bee9-62f995e9657a",
+              "name": "userId",
+              "value": "={{ $json.userId || 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "3a9eb093-4df4-49d0-b3de-659cbc2e4ef5",
+              "name": "username",
+              "value": "={{ $json.username || 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "467a068e-cc6d-4fed-8a31-73c7d17b564e",
+              "name": "timestamp",
+              "value": "={{ new Date().toISOString() }}",
+              "type": "string"
+            },
+            {
+              "id": "ba7e7bd0-49ea-47f4-a7b3-65151488497c",
+              "name": "category",
+              "value": "={{    $json.username === 'boss' ? 'praca' :   $json.username === 'mama' ? 'rodzina' :   $json.username === 'ania' ? 'znajomi' :   'inne' }}",
+              "type": "string"
+            },
+            {
+              "id": "470d17ac-7797-4e38-a2f1-5a459a8aa41b",
+              "name": "sourceApp",
+              "value": "={{ $json.raw?.source || 'unknown' }}",
+              "type": "string"
+            },
+            {
+              "id": "5995936c-32dc-4776-a39d-b3da917ec301",
+              "name": "content",
+              "value": "={{ ($json.content || $json.chatInput || '').trim().replace(/\\n{3,}/g, '\\n\\n') }}",
+              "type": "string"
+            },
+            {
+              "id": "c156a10d-7127-4ddd-a5ca-9addc58108a6",
+              "name": "type",
+              "value": "={{ $json.type || 'text' }}",
+              "type": "string"
+            },
+            {
+              "id": "ce6d789d-9304-4214-9158-260c3d656ae2",
+              "name": "file",
+              "value": "={{ $json.file || null }}",
+              "type": "string"
+            },
+            {
+              "id": "e7b2261e-7620-4cd1-9a74-f8c43c943a50",
+              "name": "message",
+              "value": "={{ ($json.content || $json.chatInput || '').trim().replace(/\\n{3,}/g, '\\n\\n') }}",
+              "type": "string"
+            },
+            {
+              "id": "8e239e8d-078f-4b6b-9dd4-d194efbca5c1",
+              "name": "chatId",
+              "value": "={{ $json.userId }}",
+              "type": "string"
+            },
+            {
+              "id": "340c083b-6741-447b-9f67-218076e6b892",
+              "name": "has_short_memory",
+              "value": "true",
+              "type": "string"
+            },
+            {
+              "id": "e0e6e102-0472-46cb-abc0-daed336b47b0",
+              "name": "has_long_memory",
+              "value": "true",
+              "type": "string"
+            },
+            {
+              "id": "fac5b4d4-b2f1-4faa-b7a2-b2cb4d4bb948",
+              "name": "long_memory",
+              "value": "={{ JSON.stringify($json) }}",
+              "type": "string"
+            },
+            {
+              "id": "7ae51370-b600-46c4-b96e-e4d86ff4a2f0",
+              "name": "short_memory",
+              "value": "={{ JSON.stringify($json) }}",
+              "type": "string"
+            },
+            {
+              "id": "f756193b-30ff-4c99-b966-d45c73711338",
+              "name": "pageContent",
+              "value": "={{ $json.content }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f63cc813-3f5d-48fe-b69e-68218341b9fe",
+      "name": "Prepare AI Input1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        20336,
+        11072
+      ],
+      "alwaysOutputData": false,
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "id": "94820fec-5bb1-4576-b8fd-6c98c0d69a50",
+      "name": "Merge 8B and cloud Responses",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        25264,
+        10864
+      ]
+    }
+  ],
+  "pinData": {
+    "Telegram Trigger": [
+      {
+        "json": {
+          "update_id": 457844178,
+          "message": {
+            "message_id": 1198,
+            "from": {
+              "id": 8733366595,
+              "is_bot": false,
+              "first_name": "Kei",
+              "last_name": "Interfaces",
+              "language_code": "pl"
+            },
+            "chat": {
+              "id": 8733366595,
+              "first_name": "Kei",
+              "last_name": "Interfaces",
+              "type": "private"
+            },
+            "date": 1779226897,
+            "text": "Czy przez discorda moge do ciebie dzwonić?"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Cloud Model Fast",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Search Tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perplexity Research Tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Agent1",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Construction Offer Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia Tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub Tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Development Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Analysis Tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request Tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Cloud Model Fast",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Database Tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Cloud Model Fast",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Solutions Knowledge Base1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Auto-Fix Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Learning Agent1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research Agent1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Cloud Model Fast",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Development Agent1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Cloud Model Fast",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Research Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Development Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Development Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Solution Tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Error Learning Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Alternative (Free)1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Error Learning Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Construction Offer Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Construction Offer Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice Command Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Parse Voice Command1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Background Tasks Schedule1": {
+      "main": [
+        [
+          {
+            "node": "Select Background Task1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Voice Command1": {
+      "main": [
+        [
+          {
+            "node": "Voice Command Router1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice Command Router1": {
+      "main": [
+        [
+          {
+            "node": "Prepare User Preference Data1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare User Preference Data1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare User Preference Data1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Background Task1": {
+      "main": [
+        [
+          {
+            "node": "Execute Background Task1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare User Preference Data1": {
+      "main": [
+        [
+          {
+            "node": "Update User Preferences1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "System Monitor Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "System Monitor & Repair Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Project Analysis Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Project Analysis Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Learning Coach Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Learning Coach Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitLab Project Tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Project Analysis Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reddit Tech Search Tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "System Monitor & Repair Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hacker News Tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "System Monitor & Repair Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Tech Blogs Tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "System Monitor & Repair Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Learning Progress Tracker Tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Learning Coach Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SSH System Commands Tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "System Monitor & Repair Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Backup Management Tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "System Monitor & Repair Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "System Health Log Tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "System Monitor & Repair Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Backup History Tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "System Monitor & Repair Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger ": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger - mariusz@koziolbouw.nl1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Control Panel Endpoint1": {
+      "main": [
+        [
+          {
+            "node": "Generate Control Panel HTML1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Control Panel HTML1": {
+      "main": [
+        [
+          {
+            "node": "Return Control Panel1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "System Health Check Schedule1": {
+      "main": [
+        [
+          {
+            "node": "Check n8n Service Status1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check n8n Service Status1": {
+      "main": [
+        [
+          {
+            "node": "Analyze System Health1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze System Health1": {
+      "main": [
+        [
+          {
+            "node": "Needs Repair?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs Repair?1": {
+      "main": [
+        [
+          {
+            "node": "Auto-Restart n8n Service1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Clean Disk Space1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auto-Restart n8n Service1": {
+      "main": [
+        [
+          {
+            "node": "Prepare Repair Log1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean Disk Space1": {
+      "main": [
+        [
+          {
+            "node": "Prepare Repair Log1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Repair Log1": {
+      "main": [
+        [
+          {
+            "node": "Save Repair History to Qdrant1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Document Loader for Repair Logs1": {
+      "ai_document": [
+        [
+          {
+            "node": "Save Repair History to Qdrant1",
+            "type": "ai_document",
+            "index": 0
+          },
+          {
+            "node": "Save Backup History to Qdrant1",
+            "type": "ai_document",
+            "index": 0
+          },
+          {
+            "node": "Save All Activity to Qdrant1",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Error1": {
+      "main": [
+        [
+          {
+            "node": "Auto-Fix Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auto-Fix Agent1": {
+      "main": [
+        [
+          {
+            "node": "Prepare All Activity Log1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auto-Fix Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Auto-Fix Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Backup Schedule1": {
+      "main": [
+        [
+          {
+            "node": "Execute Backup to Disk G1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Backup to Disk G1": {
+      "main": [
+        [
+          {
+            "node": "Prepare Backup Log1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Backup Log1": {
+      "main": [
+        [
+          {
+            "node": "Save Backup History to Qdrant1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice Command API1": {
+      "main": [
+        [
+          {
+            "node": "Transcribe Voice to Text1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe Voice to Text1": {
+      "main": [
+        [
+          {
+            "node": "Route Voice Command1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Voice Command1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Get Workflow Status1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Workflow Status1": {
+      "main": [
+        [
+          {
+            "node": "Return Voice Command Result1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Systemd Service1": {
+      "main": [
+        [
+          {
+            "node": "Create Systemd Service File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Systemd Service File1": {
+      "main": [
+        [
+          {
+            "node": "Return Systemd Instructions1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare All Activity Log1": {
+      "main": [
+        [
+          {
+            "node": "Save All Activity to Qdrant1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append New Message1": {
+      "main": [
+        [
+          {
+            "node": "Trim to Last ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trim to Last ": {
+      "main": [
+        [
+          {
+            "node": "SQL INSERT Short Memory1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Embedding Request1": {
+      "main": [
+        [
+          {
+            "node": "Generate Embedding1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Embedding1": {
+      "main": [
+        [
+          {
+            "node": "SQL INSERT Long Memory1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Qdrant1": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt1": {
+      "main": [
+        [
+          {
+            "node": "AI Model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Model1": {
+      "main": [
+        [
+          {
+            "node": "Prepare Long Memory1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Long Memory1": {
+      "main": [
+        [
+          {
+            "node": "SQL SELECT Long Memory1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Response1": {
+      "main": [
+        [
+          {
+            "node": "Save Long Memory1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL SELECT Short Memory1": {
+      "main": [
+        [
+          {
+            "node": "Append New Message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL INSERT Short Memory1": {
+      "main": [
+        [
+          {
+            "node": "Generate Embedding Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL INSERT Long Memory1": {
+      "main": [
+        [
+          {
+            "node": "Query Qdrant1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SQL SELECT Long Memory1": {
+      "main": [
+        [
+          {
+            "node": "Format Response1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post a message": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Add Model Metadata": {
+      "main": [
+        [
+          {
+            "node": "Save Model Usage Stats1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Email Response1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send WhatsApp Response1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Memory Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Memory Data": {
+      "main": [
+        [
+          {
+            "node": "Save to Long-term Memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Conversation Metadata": {
+      "main": [
+        [
+          {
+            "node": "Item Lists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Item Lists": {
+      "main": [
+        [
+          {
+            "node": "Split Telegram Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cloud Model Fast": {
+      "main": [
+        [
+          {
+            "node": "Merge 8B and cloud Responses",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Cloud Model Fast",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Cloud Model Fast",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Local Complex Task Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze Message Size & Type": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare AI Input": {
+      "main": [
+        [
+          {
+            "node": "Analyze Message Size & Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fix File Field": {
+      "main": [
+        [
+          {
+            "node": "memory_summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Unified Message": {
+      "main": [
+        [
+          {
+            "node": "Fix File Field",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Normalize Unified Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Save to Long-term Memory": {
+      "main": [
+        [
+          {
+            "node": "Prepare Conversation Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Document Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Save to Long-term Memory",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Embeddings": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Error Solutions Knowledge Base1",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Save to Long-term Memory",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Save Repair History to Qdrant1",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Save Backup History to Qdrant1",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Save All Activity to Qdrant1",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Qdrant Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "SQL SELECT Short Memory1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Long Memory1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Local Complex Task Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge 8B and cloud Responses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Telegram Message": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Learning Coach Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Cloud Model Fast",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Project Analysis Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Cloud Model Fast",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "System Monitor & Repair Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Cloud Model Fast",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Force Model Selection Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Cloud Model Fast",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check 70B Status Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation Library Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Construction Offer Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Cloud Model Fast",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Garmin & TV Display Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Response Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Microsoft To Do Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OneDrive Cloud Storage Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook Calendar & Email Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tasks Management Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rules Management Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Local Complex Task Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Description of Data": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Description of Data",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qdrant Vector Store": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Description of Data",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "memory_summary": {
+      "main": [
+        [
+          {
+            "node": "Prepare AI Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge 8B and cloud Responses": {
+      "main": [
+        [
+          {
+            "node": "Add Model Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Europe/Warsaw",
+    "saveDataErrorExecution": "none",
+    "saveExecutionProgress": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "6648f08d-aef9-4ab4-bd42-5f0646619949",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6e4741e32be75e87fcc4ab5f28a3946e42db76a437dd7988421120041b853849"
+  },
+  "id": "FtjhlFSRr9TWYaPR",
+  "tags": [
+    {
+      "updatedAt": "2026-03-30T18:33:02.114Z",
+      "createdAt": "2026-03-27T19:56:36.273Z",
+      "id": "G5zCFgvuIL0qOT50",
+      "name": "Cyferka"
+    }
+  ]
+}

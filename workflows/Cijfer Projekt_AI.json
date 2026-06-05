@@ -1,0 +1,71 @@
+{
+  "name": "Cijfer Projekt_AI",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -304,
+        16
+      ],
+      "id": "160d8553-40ba-4eda-8508-0ec96e969a2b",
+      "name": "Telegram Trigger",
+      "webhookId": "eb96b5e6-b807-49a4-a081-cb5ac29ac82b",
+      "alwaysOutputData": false,
+      "credentials": {
+        "telegramApi": {
+          "id": "8gQeUbQmDanY428Q",
+          "name": "Cyferka Telegram bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize Telegram input\nconst msg = $json;\n\nreturn {\n  user_id: msg.from?.id || null,\n  chat_id: msg.chat?.id || null,\n  username: msg.from?.username || null,\n  text: msg.text || msg.caption || \"\",\n  raw: msg\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -32,
+        16
+      ],
+      "id": "ccd18ead-b970-4dc5-a407-1c81b849ec52",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "df6c228f-84ef-4a0e-95b2-bf6ee1dc48c0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "09725b103833edd691812e8c65b77b7163d376ae53677b048f8ba60e330fb7cc"
+  },
+  "id": "D1CrVV1XaPfvWA7I",
+  "tags": []
+}

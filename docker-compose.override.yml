@@ -1,0 +1,4 @@
+services:
+  n8n:
+    environment:
+      - N8N_NODE_MODULES_PATH=/home/node/.n8n/node_modules

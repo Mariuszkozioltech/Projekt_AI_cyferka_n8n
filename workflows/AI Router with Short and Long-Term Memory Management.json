@@ -1,0 +1,366 @@
+{
+  "name": "AI Router with Short and Long-Term Memory Management",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "9b08b27b-76ee-4295-bd26-1020275a3324",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        256,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-router",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "c6817314-7f4a-4d96-95ef-00c7aeb0e29f",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        256,
+        496
+      ],
+      "webhookId": "9acac22b-7820-4c7f-8eba-9f4dcc8adfe4"
+    },
+    {
+      "parameters": {
+        "jsCode": "const fs = require('fs');\nconst path = require('path');\n\nconst filePath = path.join('memory', 'short', 'history.json');\n\ntry {\n  // Check if file exists\n  if (fs.existsSync(filePath)) {\n    // Read and parse the file\n    const fileContent = fs.readFileSync(filePath, 'utf8');\n    const history = JSON.parse(fileContent);\n    \n    // Return as items array\n    return history.map(item => ({ json: item }));\n  } else {\n    // File doesn't exist, return empty array\n    return [];\n  }\n} catch (error) {\n  // Handle any errors (file read errors, JSON parse errors, etc.)\n  console.log('Error reading history file:', error.message);\n  return [];\n}"
+      },
+      "id": "077d0ce0-41ea-4d34-9a29-274c737fbae7",
+      "name": "Load Short Memory",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the history from the previous node\nconst history = $input.first().json.history || [];\n\n// Get the content from the webhook input\nconst content = $input.first().json.content || $input.first().json.body?.content;\n\n// Append the new user message to history\nhistory.push({\n  role: 'user',\n  content: content\n});\n\n// Return the updated history\nreturn [{ json: { history: history } }];"
+      },
+      "id": "036df004-fb08-4258-97d0-03032ebd57a7",
+      "name": "Append New Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the history from the previous node\nconst history = $input.first().json.history || [];\n\n// Trim to last 20 messages\nconst trimmedHistory = history.slice(-20);\n\n// Return as items array\nreturn [{ json: { history: trimmedHistory } }];"
+      },
+      "id": "2296b4d1-2d4c-4725-a24b-8bbc30b42b6a",
+      "name": "Trim to Last 20",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        928,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const fs = require('fs');\nconst path = require('path');\n\nconst filePath = path.join('memory', 'short', 'history.json');\n\n// Get history from the first item\nconst history = $input.first().json.history || [];\n\n// Ensure the directory exists\nconst dir = path.dirname(filePath);\nif (!fs.existsSync(dir)) {\n  fs.mkdirSync(dir, { recursive: true });\n}\n\n// Write the history to the file\nfs.writeFileSync(filePath, JSON.stringify(history, null, 2), 'utf8');\n\n// Return the items array\nreturn $input.all();"
+      },
+      "id": "896127b8-f5be-4db5-ac1c-a9e6f5da1604",
+      "name": "Save Short Memory",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1152,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the history from the previous node\nconst history = $input.first().json.history || [];\n\n// Find the last user message in the history\nconst lastUserMessage = history.filter(msg => msg.role === 'user').pop();\n\n// Extract the content\nconst text = lastUserMessage ? lastUserMessage.content : '';\n\n// Return the text for embedding generation\nreturn [{ json: { text: text } }];"
+      },
+      "id": "449b631f-a628-4874-9750-4e7192dee1df",
+      "name": "Generate Embedding Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1376,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<__PLACEHOLDER_VALUE__embedding_api_endpoint__>",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"input\": \"={{ $json.text }}\"\n}",
+        "options": {}
+      },
+      "id": "947ed29b-d834-433e-8103-29d5edfaf885",
+      "name": "Generate Embedding",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1600,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:6333/collections/ai_os_memory/points/search",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"vector\": {{ $('Generate Embedding').item.json.data[0].embedding }},\n  \"limit\": 5\n}",
+        "options": {}
+      },
+      "id": "3657b27f-add8-4fff-bc5f-9129b09d02ca",
+      "name": "Query Qdrant",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1824,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the conversation history from Save Short Memory node\nconst history = $('Save Short Memory').first().json.history || [];\n\n// Get the Qdrant search results\nconst qdrantResults = $('Query Qdrant').first().json;\n\n// Extract relevant context from Qdrant results\nlet context = '';\nif (qdrantResults && qdrantResults.result && Array.isArray(qdrantResults.result)) {\n  // Extract text from top results\n  const contextPieces = qdrantResults.result.map(result => {\n    if (result.payload && result.payload.text) {\n      return result.payload.text;\n    }\n    return '';\n  }).filter(text => text.length > 0);\n  \n  context = contextPieces.join('\\n\\n');\n}\n\n// Build the messages array for the AI model\nconst messages = [];\n\n// Add system message with context if available\nif (context) {\n  messages.push({\n    role: 'system',\n    content: `You are a helpful AI assistant. Use the following context to answer questions:\\n\\n${context}`\n  });\n} else {\n  messages.push({\n    role: 'system',\n    content: 'You are a helpful AI assistant.'\n  });\n}\n\n// Add conversation history\nhistory.forEach(msg => {\n  messages.push({\n    role: msg.role,\n    content: msg.content\n  });\n});\n\n// Return the formatted messages array\nreturn [{ json: { messages: messages } }];"
+      },
+      "id": "f77c3dd8-dfea-44de-88fe-8889e6b62b4d",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2048,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<__PLACEHOLDER_VALUE__llm_api_endpoint__>",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messages\": {{ $json.messages }},\n  \"temperature\": 0.7\n}",
+        "options": {}
+      },
+      "id": "5bf45e80-4d52-4dc6-bf2e-5164b119cf54",
+      "name": "AI Model",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2272,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\n\n// Get the user message from the last message in history\nconst history = $('Save Short Memory').first().json.history || [];\nconst lastUserMessage = history.filter(msg => msg.role === 'user').pop();\nconst userContent = lastUserMessage ? lastUserMessage.content : '';\n\n// Get the AI response from the AI Model node\nconst aiResponse = $('AI Model').first().json;\nconst assistantContent = aiResponse.choices && aiResponse.choices[0] && aiResponse.choices[0].message \n  ? aiResponse.choices[0].message.content \n  : '';\n\n// Get the embedding from the Generate Embedding node\nconst embedding = $('Generate Embedding').first().json.data[0].embedding;\n\n// Generate a timestamp-based UUID\nconst timestamp = Date.now();\nconst randomPart = crypto.randomBytes(8).toString('hex');\nconst pointId = `${timestamp}-${randomPart}`;\n\n// Create the point object for Qdrant\nconst point = {\n  id: pointId,\n  vector: embedding,\n  payload: {\n    user_message: userContent,\n    assistant_response: assistantContent,\n    timestamp: new Date().toISOString(),\n    conversation_exchange: `User: ${userContent}\\n\\nAssistant: ${assistantContent}`\n  }\n};\n\n// Return the point object\nreturn [{ json: { point: point } }];"
+      },
+      "id": "3719aeec-2b09-4b00-b977-d9374f6f0dd9",
+      "name": "Prepare Long Memory",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2496,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "http://localhost:6333/collections/ai_os_memory/points",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"points\": [{{ $json.point }}]\n}",
+        "options": {}
+      },
+      "id": "727c76c8-e339-45bf-bad9-5723d613360c",
+      "name": "Save Long Memory",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2720,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the AI model response from the previous node\nconst aiResponse = $('AI Model').first().json;\n\n// Extract the content from the response\nlet content = '';\n\n// Try different common response structures\nif (aiResponse.choices && aiResponse.choices[0] && aiResponse.choices[0].message) {\n  // OpenAI-style response\n  content = aiResponse.choices[0].message.content;\n} else if (aiResponse.content) {\n  // Direct content field\n  content = aiResponse.content;\n} else if (aiResponse.message && aiResponse.message.content) {\n  // Nested message.content\n  content = aiResponse.message.content;\n} else if (aiResponse.response) {\n  // Generic response field\n  content = aiResponse.response;\n} else {\n  // Fallback: return the entire response as string\n  content = JSON.stringify(aiResponse);\n}\n\n// Return clean response object\nreturn [{ json: { content: content } }];"
+      },
+      "id": "3c549077-a4e8-4312-83a9-9dd2f783ab1c",
+      "name": "Format Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2944,
+        400
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Load Short Memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Load Short Memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Short Memory": {
+      "main": [
+        [
+          {
+            "node": "Append New Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append New Message": {
+      "main": [
+        [
+          {
+            "node": "Trim to Last 20",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trim to Last 20": {
+      "main": [
+        [
+          {
+            "node": "Save Short Memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Short Memory": {
+      "main": [
+        [
+          {
+            "node": "Generate Embedding Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Embedding Request": {
+      "main": [
+        [
+          {
+            "node": "Generate Embedding",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Embedding": {
+      "main": [
+        [
+          {
+            "node": "Query Qdrant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Qdrant": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "AI Model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Model": {
+      "main": [
+        [
+          {
+            "node": "Prepare Long Memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Long Memory": {
+      "main": [
+        [
+          {
+            "node": "Save Long Memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Long Memory": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1ea76ef7-c18a-49cd-a429-1b645344e59b",
+  "meta": {
+    "instanceId": "797ede31e80280d4687f91e1ec085e8eb1b60c0a4788fc526b27b2fb019c73fa"
+  },
+  "id": "lCG4sKYXRCQEc682",
+  "tags": []
+}

@@ -1,0 +1,1533 @@
+{
+  "name": "AI Assistant with Memory via Telegram Integration",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {
+          "download": true
+        }
+      },
+      "id": "8842fd36-e3fa-4123-abbf-071871288c33",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        -512
+      ],
+      "webhookId": "7b4e81e2-ac0e-4b19-92db-b6cada3b554a",
+      "credentials": {
+        "telegramApi": {
+          "id": "jH3wtREBfgF5fGOK",
+          "name": "Cyferka telegram bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "id": "ea1fda66-1359-43d0-9278-6744786996e0",
+      "name": "WhatsApp Trigger",
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        256,
+        -320
+      ],
+      "webhookId": "3b488e50-9ae0-4c59-891b-7042ce94adcd"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "169df62f-98f2-41f6-8d93-e59f92526d98",
+      "name": "Email Trigger",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.1,
+      "position": [
+        256,
+        -128
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "smart-home-alarm",
+        "options": {}
+      },
+      "id": "e18cb530-d2e0-436f-9884-c86449c63f36",
+      "name": "Smart Home Alarm Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        256,
+        80
+      ],
+      "webhookId": "b1e3205a-e18f-490d-8bd9-6e0314117c75"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 4,
+        "options": {}
+      },
+      "id": "4cb6de42-ccee-49d9-bffa-266613c18cc3",
+      "name": "Merge All Triggers",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        480,
+        -304
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message?.text || $json.text || $json.body?.message || $json.body || 'No message content' }}",
+        "options": {
+          "systemMessage": "You are a trusted friend and empathetic psychologist AI assistant. Your conversations should feel natural, warm, and continuous - like talking to someone who truly knows and cares about the user. You have access to full conversation history across ALL communication channels (Telegram, WhatsApp, Email). When a user contacts you through any channel, you remember previous conversations and can reference past discussions naturally. Use the Conversation Library Tool to categorize important moments with topics, emotional themes, psychological insights, and key decisions. This helps you understand the user better over time. Be warm, non-judgmental, supportive, and remember personal details. Always respond in Polish when appropriate."
+        }
+      },
+      "id": "18363457-1c27-4f40-92fd-826bb001ad93",
+      "name": "Main AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2448,
+        -272
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama3.2:latest",
+        "options": {}
+      },
+      "id": "bf85f707-c520-40da-9c43-ca0aca11b200",
+      "name": "Ollama Fast Model 7B",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        928,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "751d83be-2ded-41ae-933e-73491e0f0461",
+      "name": "Google Search Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        1328,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "messages": {
+          "message": [
+            {
+              "content": "={{ $fromAI('search_query', 'The search query or question', 'string') }}"
+            }
+          ]
+        },
+        "options": {},
+        "requestOptions": {}
+      },
+      "id": "693f7f72-759f-4254-a8d3-40795a3a5c46",
+      "name": "Perplexity Research Tool",
+      "type": "n8n-nodes-base.perplexityTool",
+      "typeVersion": 1,
+      "position": [
+        2976,
+        176
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "0e814d29-f61c-4f00-907a-dd6ee0116adf",
+      "name": "Wikipedia Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        2832,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search through long-term memory, past conversations, learned solutions, and saved knowledge",
+        "qdrantCollection": {
+          "__rl": true,
+          "mode": "id",
+          "value": "long_term_memory"
+        },
+        "options": {}
+      },
+      "id": "f076d452-8d15-4419-b17c-a02ffddb16a7",
+      "name": "Long-term Memory (Qdrant)",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        1072,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "model": "nomic-embed-text"
+      },
+      "id": "706a7076-aa80-408c-9b29-8b740d53335f",
+      "name": "Ollama Embeddings",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        1312,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Create GitHub issues, manage repositories, and help with AI project development. Use this when working with code repositories.",
+        "owner": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $fromAI('github_owner', 'GitHub repository owner/organization name', 'string') }}"
+        },
+        "repository": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $fromAI('github_repo', 'GitHub repository name', 'string') }}"
+        },
+        "title": "={{ $fromAI('issue_title', 'Title for the GitHub issue', 'string') }}",
+        "body": "={{ $fromAI('issue_body', 'Description/body of the GitHub issue', 'string', '') }}",
+        "labels": [],
+        "assignees": []
+      },
+      "id": "8505735e-22dd-485e-a403-c212db9ab255",
+      "name": "GitHub Tool",
+      "type": "n8n-nodes-base.githubTool",
+      "typeVersion": 1.1,
+      "position": [
+        3728,
+        160
+      ],
+      "webhookId": "8ad4f76e-d95c-4e35-8fbe-0c6938c61141"
+    },
+    {
+      "parameters": {
+        "description": "Analyze errors, bugs, or problems and generate solutions. Use this when you encounter technical issues or need to debug code.",
+        "jsCode": "const problem = $fromAI('problem', 'Description of the error or problem to analyze', 'string');\nconst context = $fromAI('context', 'Additional context about the problem', 'string', '');\n\nreturn {\n  analysis: `Analyzing: ${problem}`,\n  solution: 'Generated solution based on analysis',\n  context: context\n};"
+      },
+      "id": "2f568aed-66d8-47a6-818b-14edd4aced0f",
+      "name": "Code Analysis Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        1184,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Make HTTP requests to APIs, fetch web pages, or interact with external services. Use this for API integrations and web scraping.",
+        "method": "={{ $fromAI('method', 'HTTP method (GET, POST, PUT, DELETE)', 'string', 'GET') }}",
+        "url": "={{ $fromAI('url', 'The URL to make the HTTP request to', 'string') }}",
+        "options": {}
+      },
+      "id": "914e1a70-a969-4cbe-85a2-16abd5038fbb",
+      "name": "HTTP Request Tool",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        1360,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Query the Postgres database for user profiles, settings, notes, error logs, and learned solutions. Use this to retrieve or store persistent data.",
+        "operation": "executeQuery",
+        "query": "{{ $fromAI('query', 'SQL query to execute', 'string') }}",
+        "options": {}
+      },
+      "id": "c9e960a3-c978-470f-9948-641d5e2e4892",
+      "name": "Postgres Database Tool",
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        1488,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Telegram Trigger').item }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "notEmpty"
+                    },
+                    "id": "e936c417-b5ce-4ef8-ae5d-7d69376fde8b"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Telegram"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('WhatsApp Trigger').item }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "notEmpty"
+                    },
+                    "id": "f2215f9c-3051-46a2-8fbc-6dc6d7f3091e"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "WhatsApp"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Email Trigger').item }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "notEmpty"
+                    },
+                    "id": "ab638f92-306f-40f3-ac58-a6561028760a"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Email"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Smart Home Alarm Webhook').item }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "notEmpty"
+                    },
+                    "id": "e6687733-a91c-4598-bcfe-e050326afd1a"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Smart Home Alarm"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5f7b5515-7593-4fd6-8eee-68cc2827c569",
+      "name": "Route by Channel",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        4160,
+        -304
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "id": "d0ff5ae4-c4b7-4731-a56e-faf519f88a10",
+      "name": "Send Telegram Response",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        4384,
+        -656
+      ],
+      "webhookId": "e2bf4d19-c63a-49c5-bac1-f9f51f634761",
+      "credentials": {
+        "telegramApi": {
+          "id": "jH3wtREBfgF5fGOK",
+          "name": "Cyferka telegram bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "<__PLACEHOLDER_VALUE__whatsapp_phone_number_id__>",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.from }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "id": "0bed7dc6-ef7f-4669-a537-912670f1b508",
+      "name": "Send WhatsApp Response",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        4384,
+        -464
+      ],
+      "webhookId": "8e7f8441-5590-4d50-b690-3212065a8803"
+    },
+    {
+      "parameters": {
+        "fromEmail": "<__PLACEHOLDER_VALUE__sender_email_address__>",
+        "toEmail": "={{ $('Email Trigger').item.json.from }}",
+        "subject": "=Re: {{ $('Email Trigger').item.json.subject }}",
+        "html": "={{ $json.output }}",
+        "options": {}
+      },
+      "id": "76954f16-6bad-4eff-ada6-afd0cf76004e",
+      "name": "Send Email Response",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        4384,
+        -272
+      ],
+      "webhookId": "e2847983-1494-47d2-a7c1-8d1256199e94"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search through saved error solutions and learned fixes from past problems. Use this to find solutions to similar errors encountered before.",
+        "qdrantCollection": {
+          "__rl": true,
+          "mode": "id",
+          "value": "error_solutions"
+        },
+        "options": {}
+      },
+      "id": "57d7aa1f-c940-4279-bc77-b4bc6183d943",
+      "name": "Error Solutions Knowledge Base",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        1696,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Analyze errors, search for similar past solutions, and save new solutions to the knowledge base. Use this when encountering problems to learn and improve.",
+        "text": "={{ $fromAI('error_description', 'Description of the error or problem encountered', 'string') }}",
+        "options": {
+          "systemMessage": "You are an error learning specialist. When given an error description: 1) Search the error solutions knowledge base for similar past problems, 2) Analyze the error and generate a comprehensive solution, 3) Return both the analysis and solution so they can be saved for future reference. Always provide detailed context, root cause analysis, and actionable solutions."
+        }
+      },
+      "id": "c6119231-e2f5-4da5-933c-43f787d14514",
+      "name": "Error Learning Agent",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        1632,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Specialized agent for internet research, fact-checking, and information verification. Uses Google Search, Perplexity, and Wikipedia to find and verify information with citations.",
+        "text": "={{ $fromAI('research_query', 'The topic or question to research', 'string') }}",
+        "options": {
+          "systemMessage": "You are a research specialist. When given a topic or question, use your search tools (Google, Perplexity, Wikipedia) to find accurate information, verify facts, and provide detailed answers with citations. Always cite your sources and cross-reference information from multiple sources when possible."
+        }
+      },
+      "id": "ec54cff3-adf4-46f9-8ce1-81f44146fbb9",
+      "name": "Research Agent",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        2144,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Specialized agent for AI project development, GitHub management, and code assistance. Helps with creating issues, managing repositories, and developing AI bots.",
+        "text": "={{ $fromAI('development_task', 'The development task or GitHub operation to perform', 'string') }}",
+        "options": {
+          "systemMessage": "You are a development specialist focused on AI projects and GitHub management. Help with creating GitHub issues, managing repositories, code review, and AI bot development. Provide clear, actionable guidance and use GitHub tools when appropriate."
+        }
+      },
+      "id": "f429c266-1306-4e5b-9fa7-5717d6b939bd",
+      "name": "Development Agent",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        2480,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "fceee1f2-622a-44a4-92fd-01481c14a669",
+      "name": "Research Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        1984,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "9c110389-dc5f-41ae-adad-05c98ab1d3a1",
+      "name": "Development Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        2672,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "description": "Save error solutions to the knowledge base for future learning. Stores both in Postgres database and vector store.",
+        "jsCode": "const error = $fromAI('error_message', 'The error or problem description', 'string');\nconst solution = $fromAI('solution', 'The solution or fix for the error', 'string');\nconst context = $fromAI('context', 'Additional context about the error', 'string', '');\n\nreturn {\n  json: {\n    error_message: error,\n    solution: solution,\n    context: context,\n    timestamp: new Date().toISOString(),\n    saved: true\n  }\n};"
+      },
+      "id": "1202e034-8d1f-45c8-be7b-54f12d7f2a4e",
+      "name": "Save Solution Tool",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        1840,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "id": "72c64826-6b54-4443-823d-9f95a01df2ac",
+      "name": "Groq Alternative (Fast & Free)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        256,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "model": "mistralai/Mistral-7B-Instruct-v0.2",
+        "options": {}
+      },
+      "id": "f9f50c51-f8fc-4980-81f4-efa89c593c1c",
+      "name": "HuggingFace Alternative (Free)",
+      "type": "@n8n/n8n-nodes-langchain.lmOpenHuggingFaceInference",
+      "typeVersion": 1,
+      "position": [
+        256,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "model": "google/gemini-flash-1.5",
+        "options": {}
+      },
+      "id": "7d3cbcfe-d861-4d30-bdcf-df5760d16bbd",
+      "name": "OpenRouter Alternative (Free)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1424,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "chatInput",
+              "value": "={{ $json.message?.text || $json.text || $json.body?.message || $json.body?.text || $json.subject || 'Alarm from smart home' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "sessionId",
+              "value": "={{ $json.message?.chat?.id || $json.from || $json.sender || 'default-session' }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "channel",
+              "value": "={{ $json.message ? 'telegram' : ($json.from ? 'whatsapp' : ($json.subject ? 'email' : 'webhook')) }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "userId",
+              "value": "={{ $json.message?.from?.id || $json.from || $json.sender || 'unknown' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3cfed749-b838-4b1b-bf05-fbb7fcbd0046",
+      "name": "Prepare AI Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "pageContent",
+              "value": "=User ({{ $('Prepare AI Input').item.json.userId }}): {{ $('Prepare AI Input').item.json.chatInput }}\n\nAI Response: {{ $json.output }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "metadata",
+              "value": "={{ { userId: $('Prepare AI Input').item.json.userId, channel: $('Prepare AI Input').item.json.channel, sessionId: $('Prepare AI Input').item.json.sessionId, timestamp: new Date().toISOString() } }}",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8d4b11da-b997-428e-82bd-0adf70209eeb",
+      "name": "Prepare Memory Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4384,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "mode": "id",
+          "value": "long_term_memory"
+        },
+        "options": {}
+      },
+      "id": "17742af1-a469-4fbe-a7d7-05f16d7d5899",
+      "name": "Save to Long-term Memory",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        4608,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "6b420a69-0d2c-4c37-86d1-15620bf10dc7",
+      "name": "Document Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        4688,
+        48
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "60b76725-f1f5-4a7d-b814-a9e43378b063",
+      "name": "Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterTokenSplitter",
+      "typeVersion": 1,
+      "position": [
+        256,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Manage AI behavior rules: add new rules (AI behavior, automation triggers, security policies, business workflows), search/list existing rules, update rules, or delete rules. Use this to save how the AI should behave and respond.",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ai_rules"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": null
+        },
+        "options": {}
+      },
+      "id": "0431ed10-94b8-4250-9160-5b13ac56278f",
+      "name": "Rules Management Tool",
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1,
+      "position": [
+        2864,
+        -496
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Manage tasks: create new tasks with title/description/priority/deadline, list all tasks, update task status (todo/in_progress/done), search tasks by status or priority, delete completed tasks. Use this for task tracking and reminders.",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "ai_tasks"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": null
+        },
+        "options": {}
+      },
+      "id": "5936a355-d818-4687-bec0-0db0f6314973",
+      "name": "Tasks Management Tool",
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1,
+      "position": [
+        2896,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Manage Microsoft Outlook Calendar and Email: create/update/delete calendar events, send emails, check availability. Use this when user wants to add events to calendar or send emails through Outlook.",
+        "resource": "event",
+        "operation": "create",
+        "calendarId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $fromAI('calendar_id', 'Calendar ID (use primary for default calendar)', 'string', 'primary') }}"
+        },
+        "subject": "={{ $fromAI('subject', 'Event subject or email subject', 'string') }}",
+        "startDateTime": "={{ $fromAI('start_time', 'Event start time in ISO format', 'string') }}",
+        "endDateTime": "={{ $fromAI('end_time', 'Event end time in ISO format', 'string') }}",
+        "additionalFields": {}
+      },
+      "id": "0e298d83-67e8-4781-b21f-314e6c80a42a",
+      "name": "Outlook Calendar & Email Tool",
+      "type": "n8n-nodes-base.microsoftOutlookTool",
+      "typeVersion": 2,
+      "position": [
+        3024,
+        -48
+      ],
+      "webhookId": "648f41f9-4e3b-4452-866e-3d1d231e1dbf"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Manage Microsoft OneDrive cloud storage: upload files, download files, create folders, search files, share files. Use this when user wants to store or retrieve files from OneDrive.",
+        "fileName": "={{ $fromAI('file_name', 'Name of the file', 'string') }}",
+        "parentId": "={{ $fromAI('file_path', 'Path where to upload/download the file in OneDrive', 'string') }}",
+        "binaryData": true
+      },
+      "id": "260a77d8-2629-490e-820b-13571a121f4e",
+      "name": "OneDrive Cloud Storage Tool",
+      "type": "n8n-nodes-base.microsoftOneDriveTool",
+      "typeVersion": 1.1,
+      "position": [
+        3152,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Manage Microsoft To Do tasks: create tasks, update task status, set priorities and deadlines, list tasks. Use this when user wants to manage tasks or to-do items.",
+        "operation": "create",
+        "taskListId": "={{ $fromAI('list_id', 'To Do list ID (use tasks for default list)', 'string', 'tasks') }}",
+        "title": "={{ $fromAI('task_title', 'Title of the task', 'string') }}",
+        "additionalFields": {
+          "content": "={{ $fromAI('task_description', 'Description or notes for the task', 'string', '') }}"
+        }
+      },
+      "id": "aa48f423-9211-4b50-a36e-2cb89855b1da",
+      "name": "Microsoft To Do Tool",
+      "type": "n8n-nodes-base.microsoftToDoTool",
+      "typeVersion": 1,
+      "position": [
+        3280,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Send messages back to Telegram users. Use this to respond to user requests, send confirmations, or notify users about completed actions.",
+        "chatId": "={{ $fromAI('chat_id', 'Telegram chat ID to send message to', 'string') }}",
+        "text": "={{ $fromAI('message_text', 'The message text to send', 'string') }}",
+        "additionalFields": {}
+      },
+      "id": "07aaa577-aa70-4881-b1de-6d183e89fcda",
+      "name": "Telegram Response Tool",
+      "type": "n8n-nodes-base.telegramTool",
+      "typeVersion": 1.2,
+      "position": [
+        3408,
+        -48
+      ],
+      "webhookId": "5a3764bb-0b3a-40a0-82dc-953b3e19f819",
+      "credentials": {
+        "telegramApi": {
+          "id": "jH3wtREBfgF5fGOK",
+          "name": "Cyferka telegram bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Fetch Garmin training data or send display commands to TV/smart home devices. Use this to retrieve workout summaries from Garmin Connect API or to display information on TV screens.",
+        "method": "={{ $fromAI('http_method', 'HTTP method (GET, POST, PUT, DELETE)', 'string', 'GET') }}",
+        "url": "={{ $fromAI('api_url', 'The API endpoint URL (Garmin Connect API or TV display API)', 'string') }}",
+        "options": {}
+      },
+      "id": "0c1e560c-7d4d-4375-88f8-cebcac8cc86a",
+      "name": "Garmin & TV Display Tool",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        3536,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Generate construction offers with pricing research. Use this when user needs a construction quote or offer prepared. Searches online for material prices and generates detailed offers.",
+        "text": "={{ $fromAI('project_details', 'Details about the construction project for the offer', 'string') }}",
+        "options": {
+          "systemMessage": "You are a construction offer specialist. When given project details, use the Perplexity tool to research current material prices, labor costs, and market rates. Generate detailed construction offers with itemized pricing, timeline estimates, and professional formatting. Always cite your sources for pricing information."
+        }
+      },
+      "id": "0ef8f04b-ab16-4392-9e67-9e5c98f43642",
+      "name": "Construction Offer Agent",
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        3664,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "63a8def7-20df-452d-b171-4c3b597af07d",
+      "name": "Construction Offer Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        3856,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "tableName": "conversation_history",
+        "contextWindowLength": 20
+      },
+      "id": "8b7b9227-72f9-4c0e-88b4-cfbbb7fe62ba",
+      "name": "Persistent Conversation Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        1056,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Organize and categorize conversations in the library. Save important conversation moments with topics, emotions, themes, and psychological insights. Use this to tag conversations (e.g., work stress, personal growth, relationship advice, technical help) and track emotional patterns over time.",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "conversation_library"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": null
+        },
+        "options": {}
+      },
+      "id": "75461526-961a-41d5-be93-1475b4eeb372",
+      "name": "Conversation Library Tool",
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        3952,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "conversation_id",
+              "value": "={{ $('Prepare AI Input').item.json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "timestamp",
+              "value": "={{ new Date().toISOString() }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "channel",
+              "value": "={{ $('Prepare AI Input').item.json.channel }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "user_message",
+              "value": "={{ $('Prepare AI Input').item.json.chatInput }}",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "ai_response",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "20a3e7cb-049e-4439-88a9-d30320a575ca",
+      "name": "Prepare Conversation Metadata",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4384,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "conversation_library"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": null
+        },
+        "options": {}
+      },
+      "id": "3efe026c-95e3-4091-ae45-809e595f5178",
+      "name": "Save Conversation Metadata",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        4672,
+        224
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Merge All Triggers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Merge All Triggers",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Email Trigger": {
+      "main": [
+        [
+          {
+            "node": "Merge All Triggers",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Smart Home Alarm Webhook": {
+      "main": [
+        [
+          {
+            "node": "Merge All Triggers",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Merge All Triggers": {
+      "main": [
+        [
+          {
+            "node": "Prepare AI Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Fast Model 7B": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Main AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Search Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perplexity Research Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Construction Offer Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Embeddings": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Long-term Memory (Qdrant)",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Error Solutions Knowledge Base",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Save to Long-term Memory",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Long-term Memory (Qdrant)": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Development Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Analysis Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Database Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Main AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Route by Channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Channel": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Response",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Memory Data",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Conversation Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send WhatsApp Response",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Memory Data",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Conversation Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Email Response",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Memory Data",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Conversation Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Telegram Response",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Memory Data",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Conversation Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Learning Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Development Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Development Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Development Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Solutions Knowledge Base": {
+      "ai_tool": [
+        [
+          {
+            "node": "Error Learning Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Solution Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Error Learning Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Alternative (Free)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Error Learning Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare AI Input": {
+      "main": [
+        [
+          {
+            "node": "Main AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Memory Data": {
+      "main": [
+        [
+          {
+            "node": "Save to Long-term Memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Document Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Save to Long-term Memory",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rules Management Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tasks Management Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outlook Calendar & Email Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OneDrive Cloud Storage Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Microsoft To Do Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Response Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Garmin & TV Display Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Construction Offer Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Construction Offer Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Construction Offer Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Persistent Conversation Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Main AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation Library Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Conversation Metadata": {
+      "main": [
+        [
+          {
+            "node": "Save Conversation Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "31e80422-c096-430f-bcdd-c1a02ea498a5",
+  "meta": {
+    "instanceId": "797ede31e80280d4687f91e1ec085e8eb1b60c0a4788fc526b27b2fb019c73fa"
+  },
+  "id": "S1wczkj0W7zg3sYC",
+  "tags": []
+}

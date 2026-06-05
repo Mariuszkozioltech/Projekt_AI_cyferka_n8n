@@ -1,0 +1,6 @@
+FROM qdrant/qdrant:latest
+USER root
+# Try apt-get first, fallback to apk if Alpine
+RUN apt-get update && apt-get install -y curl ca-certificates || true
+RUN if [ -f /etc/alpine-release ]; then apk add --no-cache curl ca-certificates || true; fi
+USER 1000
